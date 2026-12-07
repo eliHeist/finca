@@ -13,16 +13,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 There are no test projects and no linter configured. Builds are slow, so build only when needed (not after every change), and always with the beta identity — the beta app is the one in daily use:
 
 ```powershell
-dotnet build -f net10.0-android -p:ApplicationId=com.dakdot.financetracker.beta "-p:ApplicationTitle=Arupiya Beta"
+dotnet build -f net10.0-android -p:ApplicationId=com.dakdot.arupiya.beta "-p:ApplicationTitle=Arupiya Beta"
 ```
 
 Release APKs (from README):
 
 ```powershell
 # beta (installs side-by-side with production)
-dotnet publish -f net10.0-android -c Release -p:AndroidPackageFormat=apk -p:AndroidFastDeploymentEnabled=false -p:RuntimeIdentifiers=android-arm64 -p:ApplicationID=com.dakdot.financetracker.beta "-p:ApplicationTitle=Arupiya Beta"
+dotnet publish -f net10.0-android -c Release -p:AndroidPackageFormat=apk -p:AndroidFastDeploymentEnabled=false -p:RuntimeIdentifiers=android-arm64 -p:ApplicationID=com.dakdot.arupiya.beta "-p:ApplicationTitle=Arupiya Beta"
 # production
-dotnet publish -f net10.0-android -c Release -p:AndroidPackageFormat=apk -p:AndroidFastDeploymentEnabled=false -p:ApplicationID=com.dakdot.financetracker -p:ApplicationTitle="Arupiya"
+dotnet publish -f net10.0-android -c Release -p:AndroidPackageFormat=apk -p:AndroidFastDeploymentEnabled=false -p:ApplicationID=com.dakdot.arupiya -p:ApplicationTitle="Arupiya"
 ```
 
 App id, title, display version and icon live in `AppIdentity.props` (imported by the csproj). Bump `ApplicationDisplayVersion` there for releases. A `beta` branch exists for pre-release work and is merged into `main`.

@@ -2,10 +2,10 @@
     <PropertyGroup>
         <!--
             Production identity. Beta builds override these on the command
-            line (see README): -p:ApplicationId=com.dakdot.financetracker.beta
+            line (see README): -p:ApplicationId=com.dakdot.arupiya.beta
             "-p:ApplicationTitle=Arupiya Beta"
         -->
-        <ApplicationId>com.dakdot.financetracker</ApplicationId>
+        <ApplicationId>com.dakdot.arupiya</ApplicationId>
         <ApplicationTitle>Arupiya</ApplicationTitle>
 
         <ApplicationDisplayVersion>1.13</ApplicationDisplayVersion>
