@@ -2,7 +2,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FinanceTracker.Services;
 using System.Collections.ObjectModel;
-using System.Globalization;
 
 namespace FinanceTracker.ViewModels;
 
@@ -70,6 +69,5 @@ public partial class TransactionsViewModel(
         }
     }
 
-    public static string FormatAmount(long amount) =>
-        $"UGX {amount.ToString("N0", CultureInfo.InvariantCulture)}";
+    public static string FormatAmount(long amount) => Money.Format(amount);
 }

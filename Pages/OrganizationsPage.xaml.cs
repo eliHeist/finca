@@ -100,7 +100,7 @@ public partial class OrganizationsPage : ContentPage
             await _viewModel.SetActiveAsync(organization, activate);
     }
 
-    private async void OnBackClicked(object sender, TappedEventArgs e)
+    private async void OnBackClicked(object? sender, TappedEventArgs e)
     {
         await Shell.Current.GoToAsync("..", animate: true);
     }

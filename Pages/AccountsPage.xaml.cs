@@ -83,7 +83,7 @@ public partial class AccountsPage : ContentPage
         }
     }
 
-    private async void OnBackClicked(object sender, TappedEventArgs e)
+    private async void OnBackClicked(object? sender, TappedEventArgs e)
     {
         await Shell.Current.GoToAsync("..", animate: true);
     }

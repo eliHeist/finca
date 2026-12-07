@@ -45,7 +45,7 @@ public partial class PurchaseItemViewModel(
             Context = $"{target.ProjectName} · {target.GroupName}";
             _estimate = target.Estimated;
             EstimateText =
-                $"Estimated {ProjectDetailViewModel.Money(target.Estimated)}";
+                $"Estimated {Money.Format(target.Estimated)}";
 
             if (target.IsBought)
                 StatusMessage = "This item is already marked as bought.";
@@ -115,7 +115,7 @@ public partial class PurchaseItemViewModel(
 
         var total = price + charges;
 
-        TotalText = ProjectDetailViewModel.Money(total);
+        TotalText = Money.Format(total);
 
         if (total > 0)
         {

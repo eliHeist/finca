@@ -18,7 +18,8 @@ public sealed class DashboardService(
         var query = db.Transactions
             .AsNoTracking()
             .Where(t => t.IsPosted && !t.IsExternalFundingOffset)
-            .OrderByDescending(t => t.OccurredAt);
+            .OrderByDescending(t => t.OccurredAt)
+            .ThenByDescending(t => t.CreatedAtUtc);
 
         var transactions = limit.HasValue
             ? await query.Take(limit.Value).ToListAsync()
@@ -61,7 +62,7 @@ public sealed class DashboardService(
                     ? category
                     : t.Description,
                 category,
-                t.Kind == TransactionKind.Income ? "Income" : "Expense",
+                t.Kind.ToString(),
                 t.Amount,
                 t.OccurredAt,
                 source,

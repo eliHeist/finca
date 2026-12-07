@@ -19,7 +19,7 @@ public partial class ExpensePage : ContentPage
         await _viewModel.LoadAsync();
     }
 
-    private async void OnCancelClicked(object sender, EventArgs e)
+    private async void OnCancelClicked(object? sender, EventArgs e)
     {
         await Shell.Current.GoToAsync("..", animate: true);
     }

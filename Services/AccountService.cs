@@ -17,42 +17,36 @@ public sealed class AccountService(
             .OrderBy(a => a.Type)
             .ToListAsync();
 
-        var transactions = await db.Transactions
-            .AsNoTracking()
-            .Where(t => t.IsPosted)
-            .ToListAsync();
+        var posted = db.Transactions.Where(t => t.IsPosted);
+
+        // Sums are computed by SQLite, not by loading every row.
+        var incomeByAccount = await posted
+            .Where(t =>
+                t.Kind == TransactionKind.Income &&
+                !t.IsExternalFundingOffset &&
+                t.DestinationAccountId != null)
+            .GroupBy(t => t.DestinationAccountId!.Value)
+            .Select(g => new { g.Key, Total = g.Sum(t => t.Amount) })
+            .ToDictionaryAsync(x => x.Key, x => x.Total);
+
+        var expensesByAccount = await posted
+            .Where(t =>
+                t.Kind == TransactionKind.Expense &&
+                t.SourceAccountId != null)
+            .GroupBy(t => t.SourceAccountId!.Value)
+            .Select(g => new { g.Key, Total = g.Sum(t => t.Amount) })
+            .ToDictionaryAsync(x => x.Key, x => x.Total);
 
         var results = new List<AccountBalance>();
 
         foreach (var account in accounts)
         {
-            long amount;
+            var expenses = expensesByAccount.GetValueOrDefault(account.Id);
 
-            if (account.Type == AccountType.Personal)
-            {
-                var income = transactions
-                    .Where(t =>
-                        t.Kind == TransactionKind.Income &&
-                        t.DestinationAccountId == account.Id &&
-                        !t.IsExternalFundingOffset)
-                    .Sum(t => t.Amount);
-
-                var expenses = transactions
-                    .Where(t =>
-                        t.Kind == TransactionKind.Expense &&
-                        t.SourceAccountId == account.Id)
-                    .Sum(t => t.Amount);
-
-                amount = income - expenses;
-            }
-            else
-            {
-                amount = transactions
-                    .Where(t =>
-                        t.Kind == TransactionKind.Expense &&
-                        t.SourceAccountId == account.Id)
-                    .Sum(t => t.Amount);
-            }
+            // Personal shows what is left; External shows what it has covered.
+            var amount = account.Type == AccountType.Personal
+                ? incomeByAccount.GetValueOrDefault(account.Id) - expenses
+                : expenses;
 
             results.Add(new AccountBalance(
                 account.Id,

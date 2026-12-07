@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Runs the app's data and service code on plain .NET against real
+	     SQLite files. MAUI-only services (backup, restore, theme) are left out. -->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<IsPackable>false</IsPackable>
+		<!-- Lets the tests run on a newer installed .NET runtime too. -->
+		<RollForward>Major</RollForward>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Compile Include="..\..\Models\**\*.cs" Link="App\Models\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Data\**\*.cs" Link="App\Data\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Services\**\*.cs" Link="App\Services\%(RecursiveDir)%(Filename)%(Extension)"
+		         Exclude="..\..\Services\BackupService.cs;..\..\Services\RestoreService.cs;..\..\Services\ThemeService.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.13" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+		<PackageReference Include="xunit" Version="2.9.3" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="Xunit" />
+	</ItemGroup>
+
+</Project>

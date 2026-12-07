@@ -67,3 +67,7 @@ $RECYCLE.BIN/
 ## Signing keys (never commit)
 *.keystore
 *.jks
+
+## Test project build output
+tests/**/[Bb]in/
+tests/**/[Oo]bj/

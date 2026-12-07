@@ -47,11 +47,11 @@ public partial class ProjectDetailViewModel(
             var items = project.Groups.SelectMany(g => g.Items).ToList();
 
             ProjectName = project.Name;
-            EstimatedTotal = Money(items.Sum(i => i.Estimated));
-            SpentTotal = Money(items.Sum(i => i.Spent));
+            EstimatedTotal = Money.Format(items.Sum(i => i.Estimated));
+            SpentTotal = Money.Format(items.Sum(i => i.Spent));
 
             // Estimated cost of what is still to buy.
-            RemainingTotal = Money(items
+            RemainingTotal = Money.Format(items
                 .Where(i => !i.IsBought)
                 .Sum(i => i.Estimated));
 
@@ -114,14 +114,11 @@ public partial class ProjectDetailViewModel(
         }
     }
 
-    internal static string Money(long amount) =>
-        $"UGX {amount.ToString("N0", CultureInfo.InvariantCulture)}";
-
     internal static string DescribeDifference(long difference, string suffix) =>
         difference switch
         {
-            > 0 => $"{Money(difference)} over estimate {suffix}",
-            < 0 => $"{Money(-difference)} under estimate {suffix}",
+            > 0 => $"{Money.Format(difference)} over estimate {suffix}",
+            < 0 => $"{Money.Format(-difference)} under estimate {suffix}",
             _ => $"Exactly on estimate {suffix}"
         };
 
@@ -145,8 +142,8 @@ public sealed class GroupRow : List<ItemRow>
         var estimate = group.Items.Sum(i => i.Estimated);
         var spent = group.Items.Sum(i => i.Spent);
 
-        Summary = $"Est. {ProjectDetailViewModel.Money(estimate)}" +
-                  $"  ·  Spent {ProjectDetailViewModel.Money(spent)}";
+        Summary = $"Est. {Money.Format(estimate)}" +
+                  $"  ·  Spent {Money.Format(spent)}";
 
         IsEmpty = group.Items.Count == 0;
     }
@@ -173,7 +170,7 @@ public sealed class ItemRow(ProjectItemDetail item, Guid groupId)
     public bool IsBought => item.IsBought;
 
     public string EstimateText =>
-        $"Est. {ProjectDetailViewModel.Money(item.Estimated)}";
+        $"Est. {Money.Format(item.Estimated)}";
 
     public string StatusText => item.IsBought
         ? $"Bought {item.PurchasedAt:dd MMM yyyy}"
@@ -183,13 +180,13 @@ public sealed class ItemRow(ProjectItemDetail item, Guid groupId)
     public string BreakdownText => item.IsBought
         ? string.Join(
             " + ",
-            new[] { $"Price {ProjectDetailViewModel.Money(item.Price ?? 0)}" }
+            new[] { $"Price {Money.Format(item.Price ?? 0)}" }
                 .Concat(item.Charges.Select(c =>
-                    $"{c.Name} {ProjectDetailViewModel.Money(c.Amount)}")))
+                    $"{c.Name} {Money.Format(c.Amount)}")))
         : string.Empty;
 
     public string SpentText => item.IsBought
-        ? ProjectDetailViewModel.Money(item.Spent)
+        ? Money.Format(item.Spent)
         : string.Empty;
 
     public string DifferenceText => item.IsBought

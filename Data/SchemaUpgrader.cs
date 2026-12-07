@@ -128,7 +128,9 @@ public static class SchemaUpgrader
         }
     }
 
+#pragma warning disable EF1002
     private static Task SetVersionAsync(FinanceDbContext db, int version) =>
         // PRAGMA does not accept parameters; version is a trusted int.
         db.Database.ExecuteSqlRawAsync($"PRAGMA user_version = {version};");
+#pragma warning restore EF1002
 }

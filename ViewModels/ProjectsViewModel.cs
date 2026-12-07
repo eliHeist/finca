@@ -1,7 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using FinanceTracker.Services;
 using System.Collections.ObjectModel;
-using System.Globalization;
 
 namespace FinanceTracker.ViewModels;
 
@@ -76,8 +75,6 @@ public partial class ProjectsViewModel(
         }
     }
 
-    internal static string FormatMoney(long amount) =>
-        $"UGX {amount.ToString("N0", CultureInfo.InvariantCulture)}";
 }
 
 public sealed record ProjectRow(
@@ -91,8 +88,8 @@ public sealed record ProjectRow(
     public static ProjectRow From(ProjectSummary p) => new(
         p.Id,
         p.Name,
-        $"Estimated {ProjectsViewModel.FormatMoney(p.Estimated)}",
-        $"Spent {ProjectsViewModel.FormatMoney(p.Spent)}",
+        $"Estimated {Money.Format(p.Estimated)}",
+        $"Spent {Money.Format(p.Spent)}",
         p.ItemCount == 0
             ? "No items yet"
             : $"{p.BoughtCount} of {p.ItemCount} items bought",

@@ -24,7 +24,7 @@ public partial class CategoriesPage : ContentPage
 
     private async void OnAddClicked(object? sender, EventArgs e)
     {
-        var choice = await DisplayActionSheet(
+        var choice = await DisplayActionSheetAsync(
             "Choose category type",
             "Cancel",
             null,
@@ -113,7 +113,7 @@ public partial class CategoriesPage : ContentPage
             await _viewModel.SetActiveAsync(category, activate);
     }
 
-    private async void OnBackClicked(object sender, TappedEventArgs e)
+    private async void OnBackClicked(object? sender, TappedEventArgs e)
     {
         await Shell.Current.GoToAsync("..", animate: true);
     }

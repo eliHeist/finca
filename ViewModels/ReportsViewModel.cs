@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FinanceTracker.Services;
 using System.Collections.ObjectModel;
-using System.Globalization;
 
 namespace FinanceTracker.ViewModels;
 
@@ -79,11 +78,11 @@ public partial class ReportsViewModel(
                 StartDate,
                 EndDate);
 
-            IncomeTotal = FormatMoney(report.GenuineIncome);
-            PersonalExpensesTotal = FormatMoney(report.PersonalExpenses);
-            ExternalExpensesTotal = FormatMoney(report.ExternalExpenses);
-            TotalFunds = FormatMoney(report.TotalFunds);
-            PersonalNetTotal = FormatMoney(report.PersonalNet);
+            IncomeTotal = Money.Format(report.GenuineIncome);
+            PersonalExpensesTotal = Money.Format(report.PersonalExpenses);
+            ExternalExpensesTotal = Money.Format(report.ExternalExpenses);
+            TotalFunds = Money.Format(report.TotalFunds);
+            PersonalNetTotal = Money.Format(report.PersonalNet);
 
             ExternalFunding.Clear();
 
@@ -91,7 +90,7 @@ public partial class ReportsViewModel(
             {
                 ExternalFunding.Add(new ExternalFundingDisplay(
                     source.SourceName,
-                    FormatMoney(source.Amount)));
+                    Money.Format(source.Amount)));
             }
 
             ExpenseCategories.Clear();
@@ -100,9 +99,9 @@ public partial class ReportsViewModel(
             {
                 ExpenseCategories.Add(new ExpenseCategoryDisplay(
                     category.CategoryName,
-                    FormatMoney(category.PersonalAmount),
-                    FormatMoney(category.EmployerAmount),
-                    FormatMoney(category.TotalAmount),
+                    Money.Format(category.PersonalAmount),
+                    Money.Format(category.EmployerAmount),
+                    Money.Format(category.TotalAmount),
                     category.Percentage,
                     category.Percentage / 100d));
             }
@@ -113,7 +112,7 @@ public partial class ReportsViewModel(
             {
                 IncomeCategories.Add(new IncomeCategoryDisplay(
                     category.CategoryName,
-                    FormatMoney(category.Amount),
+                    Money.Format(category.Amount),
                     category.Percentage,
                     category.Percentage / 100d));
             }
@@ -127,9 +126,6 @@ public partial class ReportsViewModel(
             IsBusy = false;
         }
     }
-
-    private static string FormatMoney(long amount) =>
-        $"UGX {amount.ToString("N0", CultureInfo.InvariantCulture)}";
 }
 
 public sealed record ExternalFundingDisplay(

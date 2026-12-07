@@ -4,7 +4,6 @@ using CommunityToolkit.Mvvm.Input;
 using FinanceTracker.Models;
 using FinanceTracker.Services;
 using System.Collections.ObjectModel;
-using System.Globalization;
 
 namespace FinanceTracker.ViewModels;
 
@@ -48,7 +47,7 @@ public partial class AccountsViewModel(
                     account.Name,
                     account.Type.ToString(),
                     label,
-                    FormatMoney(account.Balance),
+                    Money.Format(account.Balance),
                     account.IsActive));
             }
         }
@@ -89,9 +88,6 @@ public partial class AccountsViewModel(
             ErrorMessage = ex.Message;
         }
     }
-
-    private static string FormatMoney(long amount) =>
-        $"UGX {amount.ToString("N0", CultureInfo.InvariantCulture)}";
 }
 
 public sealed record AccountRow(

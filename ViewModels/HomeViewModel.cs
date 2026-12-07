@@ -2,7 +2,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FinanceTracker.Services;
 using System.Collections.ObjectModel;
-using System.Globalization;
 
 namespace FinanceTracker.ViewModels;
 
@@ -50,11 +49,11 @@ public partial class HomeViewModel(
             var report = await reportService.GetReportAsync(start, today);
             var recent = await dashboardService.GetRecentAsync();
 
-            TotalFunds = FormatMoney(report.TotalFunds);
-            GenuineIncome = FormatMoney(report.GenuineIncome);
-            PersonalExpenses = FormatMoney(report.PersonalExpenses);
-            ExternalExpenses = FormatMoney(report.ExternalExpenses);
-            PersonalNet = FormatMoney(report.PersonalNet);
+            TotalFunds = Money.Format(report.TotalFunds);
+            GenuineIncome = Money.Format(report.GenuineIncome);
+            PersonalExpenses = Money.Format(report.PersonalExpenses);
+            ExternalExpenses = Money.Format(report.ExternalExpenses);
+            PersonalNet = Money.Format(report.PersonalNet);
 
             RecentTransactions.Clear();
 
@@ -70,7 +69,4 @@ public partial class HomeViewModel(
             IsBusy = false;
         }
     }
-
-    private static string FormatMoney(long amount) =>
-        $"UGX {amount.ToString("N0", CultureInfo.InvariantCulture)}";
 }
