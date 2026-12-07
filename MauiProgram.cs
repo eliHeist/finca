@@ -18,6 +18,11 @@ public static class MauiProgram
 		builder
 			.UseMauiApp<App>()
 			.UseMauiCommunityToolkit()
+			// Long-press the app icon: Add expense / Add income (see App.OpenQuickAction).
+			.ConfigureEssentials(essentials => essentials
+				.AddAppAction(App.QuickAddExpense, "Add expense")
+				.AddAppAction(App.QuickAddIncome, "Add income")
+				.OnAppAction(action => (Application.Current as App)?.OpenQuickAction(action.Id)))
 			.ConfigureFonts(fonts =>
 			{
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -81,6 +86,7 @@ public static class MauiProgram
         builder.Services.AddTransient<AllowanceService>();
         builder.Services.AddTransient<AllowancesViewModel>();
         builder.Services.AddTransient<AllowancesPage>();
+        builder.Services.AddTransient<ReceiptService>();
         builder.Services.AddTransient<BackupService>();
         builder.Services.AddTransient<RestoreService>();
         builder.Services.AddTransient<SettingsPage>();

@@ -144,7 +144,8 @@ public sealed record RecentTransaction(
     DateTime OccurredAt,
     string SourceName,
     bool IsExternallyFunded,
-    string PaymentMethod = "")
+    string PaymentMethod = "",
+    bool HasReceipt = false)
 {
     public bool HasPaymentMethod => !string.IsNullOrEmpty(PaymentMethod);
 
@@ -153,5 +154,6 @@ public sealed record RecentTransaction(
 
     // "Employer · Mobile Money": who paid and how, whichever are set.
     public string Details => string.Join(" · ",
-        new[] { SourceName, PaymentMethod }.Where(s => !string.IsNullOrEmpty(s)));
+        new[] { SourceName, PaymentMethod, HasReceipt ? "Receipt" : string.Empty }
+            .Where(s => !string.IsNullOrEmpty(s)));
 }

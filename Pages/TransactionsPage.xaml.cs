@@ -87,6 +87,17 @@ public partial class TransactionsPage : ContentPage
         if (item.Kind is nameof(TransactionKind.Income) or nameof(TransactionKind.Expense))
             options.Add(new PopupOption("duplicate", "Duplicate (enter again for today)"));
 
+        if (item.HasReceipt)
+        {
+            options.Add(new PopupOption("view_receipt", "View receipt"));
+            options.Add(new PopupOption("remove_receipt", "Remove receipt photo", IsDestructive: true));
+        }
+        else
+        {
+            options.Add(new PopupOption("photo_receipt", "Take receipt photo"));
+            options.Add(new PopupOption("pick_receipt", "Attach receipt from gallery"));
+        }
+
         options.Add(new PopupOption("delete", "Delete transaction", IsDestructive: true));
 
         var choice = await ChooseAsync("Transaction options", options);
@@ -103,6 +114,47 @@ public partial class TransactionsPage : ContentPage
             case "delete":
                 await DeleteTransactionAsync(item);
                 break;
+
+            case "photo_receipt":
+            case "pick_receipt":
+                await AttachReceiptAsync(item, choice == "photo_receipt");
+                break;
+
+            case "view_receipt":
+                await Navigation.PushModalAsync(new ReceiptPage(item.Title, ReceiptService.PathFor(item.Id)));
+                break;
+
+            case "remove_receipt":
+                if (await DisplayAlertAsync("Remove receipt", $"Remove the receipt photo from '{item.Title}'?", "Remove", "Cancel"))
+                    _viewModel.RemoveReceipt(item);
+                break;
+        }
+    }
+
+    private async Task AttachReceiptAsync(RecentTransaction item, bool useCamera)
+    {
+        try
+        {
+            if (useCamera && !MediaPicker.Default.IsCaptureSupported)
+            {
+                await DisplayAlertAsync("Camera", "This phone has no camera available. Attach from the gallery instead.", "OK");
+                return;
+            }
+
+            var photo = useCamera
+                ? await MediaPicker.Default.CapturePhotoAsync()
+                : (await MediaPicker.Default.PickPhotosAsync(new MediaPickerOptions { SelectionLimit = 1 }))?.FirstOrDefault();
+
+            if (photo is not null)
+                await _viewModel.AttachReceiptAsync(item, photo);
+        }
+        catch (PermissionException)
+        {
+            await DisplayAlertAsync("Camera", "Allow camera access in the phone settings to take receipt photos.", "OK");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Receipt", ex.Message, "OK");
         }
     }
 

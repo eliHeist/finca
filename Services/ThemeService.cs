@@ -106,6 +106,10 @@ public static class ThemeService
     private static void UpdateStatusBar(bool isDark)
     {
 #if ANDROID
+        // Status bar colour and icon style need Android 6+.
+        if (!OperatingSystem.IsAndroidVersionAtLeast(23))
+            return;
+
         try
         {
             if (Application.Current?.Resources.TryGetValue(

@@ -9,7 +9,8 @@ namespace FinanceTracker.ViewModels;
 public partial class TransactionsViewModel(
     DashboardService dashboardService,
     TransactionService transactionService,
-    PaymentMethodService paymentMethodService) : ObservableObject
+    PaymentMethodService paymentMethodService,
+    ReceiptService receiptService) : ObservableObject
 {
     private CancellationTokenSource? _searchDelay;
     private bool _reloadQueued;
@@ -138,7 +139,7 @@ public partial class TransactionsViewModel(
                 Transactions.Clear();
 
                 foreach (var item in items)
-                    Transactions.Add(item);
+                    Transactions.Add(receiptService.Has(item.Id) ? item with { HasReceipt = true } : item);
 
                 HasFilters = !filter.IsEmpty;
                 Summary = BuildSummary(items, HasFilters);
@@ -167,6 +168,7 @@ public partial class TransactionsViewModel(
             ErrorMessage = string.Empty;
 
             await transactionService.DeleteTransactionAsync(item.Id);
+            receiptService.Delete(item.Id);
             Transactions.Remove(item);
         }
         catch (Exception ex)
@@ -177,6 +179,33 @@ public partial class TransactionsViewModel(
         {
             IsBusy = false;
         }
+    }
+
+    public async Task AttachReceiptAsync(RecentTransaction item, FileResult photo)
+    {
+        try
+        {
+            ErrorMessage = string.Empty;
+            await receiptService.SaveAsync(item.Id, photo);
+            Replace(item, item with { HasReceipt = true });
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Unable to save the receipt: {ex.Message}";
+        }
+    }
+
+    public void RemoveReceipt(RecentTransaction item)
+    {
+        receiptService.Delete(item.Id);
+        Replace(item, item with { HasReceipt = false });
+    }
+
+    private void Replace(RecentTransaction old, RecentTransaction updated)
+    {
+        var index = Transactions.IndexOf(old);
+        if (index >= 0)
+            Transactions[index] = updated;
     }
 
     private TransactionFilter BuildFilter()
