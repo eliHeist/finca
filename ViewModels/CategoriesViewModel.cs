@@ -36,7 +36,8 @@ public partial class CategoriesViewModel(
                     category.Id,
                     category.Name,
                     category.Kind,
-                    category.IsActive));
+                    category.IsActive,
+                    category.MonthlyBudget));
             }
         }
         catch (Exception ex)
@@ -77,6 +78,20 @@ public partial class CategoriesViewModel(
         }
     }
 
+    public async Task SetBudgetAsync(CategoryRow category, long? budget)
+    {
+        try
+        {
+            ErrorMessage = string.Empty;
+            await categoryService.SetBudgetAsync(category.Id, budget);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
     public async Task SetActiveAsync(CategoryRow category, bool isActive)
     {
         try
@@ -96,11 +111,18 @@ public sealed record CategoryRow(
     Guid Id,
     string Name,
     TransactionKind Kind,
-    bool IsActive)
+    bool IsActive,
+    long? MonthlyBudget = null)
 {
     public string KindLabel => Kind == TransactionKind.Income
         ? "Income"
         : "Expense";
 
     public string StatusAction => IsActive ? "Deactivate" : "Activate";
+
+    public bool IsExpense => Kind == TransactionKind.Expense;
+
+    public string Subtitle => MonthlyBudget is long budget
+        ? $"{KindLabel}  ·  Budget {Money.Format(budget)} a month"
+        : KindLabel;
 }

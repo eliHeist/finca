@@ -16,5 +16,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(nameof(CategoriesPage), typeof(CategoriesPage));
         Routing.RegisterRoute(nameof(ProjectDetailPage), typeof(ProjectDetailPage));
         Routing.RegisterRoute(nameof(PurchaseItemPage), typeof(PurchaseItemPage));
+        Routing.RegisterRoute(nameof(PaymentMethodsPage), typeof(PaymentMethodsPage));
+        Routing.RegisterRoute(nameof(RecurringPage), typeof(RecurringPage));
     }
 }

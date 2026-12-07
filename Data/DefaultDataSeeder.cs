@@ -37,6 +37,22 @@ public sealed class DefaultDataSeeder(
             }
         }
 
+        // Default payment methods, only on first use so renamed or
+        // deactivated ones are not brought back.
+        if (!await db.PaymentMethods.AnyAsync())
+        {
+            string[] methods = ["Cash", "Mobile Money", "Bank"];
+
+            for (var i = 0; i < methods.Length; i++)
+            {
+                db.PaymentMethods.Add(new PaymentMethod
+                {
+                    Name = methods[i],
+                    SortOrder = i
+                });
+            }
+        }
+
         await db.SaveChangesAsync();
     }
 }

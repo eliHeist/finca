@@ -177,7 +177,7 @@
                                         LineBreakMode="WordWrap" />
             
                                     <Label
-                                        Text="{Binding KindLabel}"
+                                        Text="{Binding Subtitle}"
                                         FontSize="12"
                                         TextColor="{DynamicResource TextMuted}" />
                                 </VerticalStackLayout>

@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="FinanceTracker.Pages.RecurringPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:FinanceTracker.ViewModels"
+    xmlns:services="clr-namespace:FinanceTracker.Services"
+    x:DataType="vm:RecurringViewModel"
+    Title="Recurring"
+    BackgroundColor="{DynamicResource PageBackground}"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False">
+
+    <Grid
+        Padding="22,28"
+        RowDefinitions="Auto,Auto,*"
+        RowSpacing="18">
+
+        <!-- Header -->
+        <VerticalStackLayout Spacing="16">
+
+            <Grid ColumnDefinitions="48,*"
+                  ColumnSpacing="14"
+                  VerticalOptions="Center">
+    
+                <Border WidthRequest="44"
+                        HeightRequest="44"
+                        Padding="10"
+                        BackgroundColor="{DynamicResource Surface}"
+                        Stroke="{DynamicResource Border}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 14"
+                        VerticalOptions="Start">
+    
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnBackClicked" />
+                    </Border.GestureRecognizers>
+    
+                    <Image Source="icons/chevron_left.png"
+                           Aspect="AspectFit"
+                           WidthRequest="22"
+                           HeightRequest="22" />
+                </Border>
+    
+                <VerticalStackLayout Grid.Column="1"
+                                     Spacing="5">
+                    <Label Text="Recurring"
+                           FontSize="28"
+                           FontAttributes="Bold"
+                           TextColor="{DynamicResource TextPrimary}" />
+    
+                    <Label Text="Entries that repeat every week or month. Home reminds you when one is due."
+                           FontSize="13"
+                           TextColor="{DynamicResource TextMuted}" />
+                </VerticalStackLayout>
+            </Grid>
+
+
+        </VerticalStackLayout>
+
+        <!-- Error message -->
+        <Label
+            Text="{Binding ErrorMessage}"
+            TextColor="{DynamicResource Error}"
+            FontSize="13"
+            LineBreakMode="WordWrap" />
+
+        <!-- Recurring entries -->
+        <CollectionView
+            Grid.Row="2"
+            ItemsSource="{Binding Entries}"
+            SelectionMode="None">
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout
+                    Padding="24"
+                    Spacing="12"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Center">
+
+                    <ActivityIndicator
+                        IsRunning="{Binding IsBusy}"
+                        Color="{DynamicResource Accent}" />
+
+                    <Border
+                        WidthRequest="64"
+                        HeightRequest="64"
+                        BackgroundColor="{DynamicResource Surface}"
+                        Stroke="{DynamicResource Border}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 20"
+                        HorizontalOptions="Center">
+
+                        <Image
+                            Source="icons/repeat.png"
+                            WidthRequest="30"
+                            HeightRequest="30"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+                    </Border>
+
+                    <Label
+                        Text="Nothing repeats yet"
+                        FontSize="17"
+                        FontAttributes="Bold"
+                        TextColor="{DynamicResource TextPrimary}"
+                        HorizontalTextAlignment="Center" />
+
+                    <Label
+                        Text="When adding an income or expense, set Repeat to every week or every month."
+                        FontSize="13"
+                        TextColor="{DynamicResource TextMuted}"
+                        HorizontalTextAlignment="Center"
+                        LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="services:RecurringRow">
+                    <Border
+                        Margin="0,0,0,12"
+                        Padding="16"
+                        BackgroundColor="{DynamicResource Surface}"
+                        Stroke="{DynamicResource Border}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16">
+            
+                        <Grid
+                            ColumnDefinitions="Auto,*,Auto"
+                            ColumnSpacing="12">
+            
+                            <!-- Kind icon -->
+                            <Border
+                                WidthRequest="44"
+                                HeightRequest="44"
+                                BackgroundColor="{DynamicResource AccentTint}"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 13"
+                                VerticalOptions="Center">
+            
+                                <Image
+                                    Source="icons/repeat.png"
+                                    WidthRequest="23"
+                                    HeightRequest="23"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center" />
+                            </Border>
+            
+                            <!-- Entry details -->
+                            <VerticalStackLayout
+                                Grid.Column="1"
+                                Spacing="5"
+                                VerticalOptions="Center">
+            
+                                <Label
+                                    Text="{Binding Title}"
+                                    FontSize="16"
+                                    FontAttributes="Bold"
+                                    TextColor="{DynamicResource TextPrimary}"
+                                    LineBreakMode="WordWrap" />
+            
+                                <Label
+                                    Text="{Binding Summary}"
+                                    FontSize="12"
+                                    TextColor="{DynamicResource TextMuted}" />
+                            </VerticalStackLayout>
+            
+                            <!-- Status and options -->
+                            <HorizontalStackLayout
+                                Grid.Column="2"
+                                Spacing="8"
+                                VerticalOptions="Center">
+                                <Label
+                                    Text="{Binding AmountText}"
+                                    FontSize="14"
+                                    FontAttributes="Bold"
+                                    TextColor="{DynamicResource TextPrimary}"
+                                    VerticalOptions="Center" />
+            
+                                <Button
+                                    Text="⋮"
+                                    Clicked="OnOptionsClicked"
+                                    CommandParameter="{Binding .}"
+                                    BackgroundColor="Transparent"
+                                    TextColor="{DynamicResource TextMuted}"
+                                    FontSize="22"
+                                    Padding="0"
+                                    WidthRequest="32"
+                                    HeightRequest="36"
+                                    MinimumWidthRequest="32"
+                                    MinimumHeightRequest="36"
+                                    CornerRadius="16"
+                                    VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </Grid>
+</ContentPage>

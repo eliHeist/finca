@@ -1,4 +1,5 @@
 using FinanceTracker.Models;
+using System.Globalization;
 using FinanceTracker.ViewModels;
 
 using CommunityToolkit.Maui.Extensions;
@@ -57,17 +58,23 @@ public partial class CategoriesPage : ContentPage
             return;
         }
     
-        var popup = new OptionsPopup(
-            "Category options",
-            new[]
-            {
-                new PopupOption("rename", "Rename category"),
-                new PopupOption(
-                    "toggle",
-                    category.IsActive
-                        ? "Deactivate category"
-                        : "Activate category")
-            });
+        var options = new List<PopupOption>
+        {
+            new("rename", "Rename category")
+        };
+
+        if (category.IsExpense)
+        {
+            options.Add(new PopupOption("budget", category.MonthlyBudget is null
+                ? "Set monthly budget"
+                : "Change monthly budget"));
+        }
+
+        options.Add(new PopupOption("toggle", category.IsActive
+            ? "Deactivate category"
+            : "Activate category"));
+
+        var popup = new OptionsPopup("Category options", options);
     
         var result = await this.ShowPopupAsync<string>(popup);
     
@@ -79,6 +86,10 @@ public partial class CategoriesPage : ContentPage
     
             case "toggle":
                 await ToggleCategoryActiveAsync(category);
+                break;
+
+            case "budget":
+                await SetBudgetAsync(category);
                 break;
         }
     }
@@ -97,6 +108,35 @@ public partial class CategoriesPage : ContentPage
         await _viewModel.RenameAsync(category.Id, name);
     }
     
+    private async Task SetBudgetAsync(CategoryRow category)
+    {
+        var text = await DisplayPromptAsync(
+            "Monthly budget",
+            $"Most to spend on {category.Name} each month, in UGX. Leave empty or 0 to remove the budget.",
+            "Save",
+            "Cancel",
+            placeholder: "e.g. 300000",
+            initialValue: category.MonthlyBudget?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
+            keyboard: Keyboard.Numeric);
+
+        if (text is null)
+            return;
+
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            await _viewModel.SetBudgetAsync(category, null);
+            return;
+        }
+
+        if (!long.TryParse(text, NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out var budget) || budget < 0)
+        {
+            await DisplayAlertAsync("Invalid amount", "Enter a whole amount in UGX.", "OK");
+            return;
+        }
+
+        await _viewModel.SetBudgetAsync(category, budget);
+    }
+
     private async Task ToggleCategoryActiveAsync(CategoryRow category)
     {
         var activate = !category.IsActive;

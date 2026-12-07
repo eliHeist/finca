@@ -77,3 +77,57 @@ public sealed class TestDb : IDbContextFactory<FinanceDbContext>, IAsyncDisposab
         return ValueTask.CompletedTask;
     }
 }
+
+public static class SchemaSnapshot
+{
+    /// <summary>
+    /// Every table's columns (name, type, not-null) and every index name,
+    /// as text, so two databases can be compared.
+    /// </summary>
+    public static async Task<string> TakeAsync(string path)
+    {
+        await using var connection = new SqliteConnection($"Data Source={path}");
+        await connection.OpenAsync();
+
+        var tables = new List<string>();
+        await using (var cmd = connection.CreateCommand())
+        {
+            cmd.CommandText = """
+                SELECT name FROM sqlite_master
+                WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
+                ORDER BY name
+                """;
+            await using var reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+                tables.Add(reader.GetString(0));
+        }
+
+        var lines = new List<string>();
+
+        foreach (var table in tables)
+        {
+            await using var cmd = connection.CreateCommand();
+            cmd.CommandText = $"PRAGMA table_info(\"{table}\")";
+            await using var reader = await cmd.ExecuteReaderAsync();
+            var columns = new List<string>();
+            while (await reader.ReadAsync())
+                columns.Add($"{reader.GetString(1)} {reader.GetString(2)} {(reader.GetInt64(3) == 1 ? "NOT NULL" : "NULL")}");
+            columns.Sort(StringComparer.Ordinal);
+            lines.Add($"{table}: {string.Join(", ", columns)}");
+        }
+
+        await using (var cmd = connection.CreateCommand())
+        {
+            cmd.CommandText = """
+                SELECT name FROM sqlite_master
+                WHERE type = 'index' AND name NOT LIKE 'sqlite_%'
+                ORDER BY name
+                """;
+            await using var reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+                lines.Add($"index {reader.GetString(0)}");
+        }
+
+        return string.Join("\n", lines);
+    }
+}

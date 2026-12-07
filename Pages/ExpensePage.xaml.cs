@@ -2,7 +2,7 @@ using FinanceTracker.ViewModels;
 
 namespace FinanceTracker.Pages;
 
-public partial class ExpensePage : ContentPage
+public partial class ExpensePage : ContentPage, IQueryAttributable
 {
     private readonly ExpenseViewModel _viewModel;
 
@@ -11,6 +11,16 @@ public partial class ExpensePage : ContentPage
         InitializeComponent();
         _viewModel = viewModel;
         BindingContext = viewModel;
+    }
+
+    // "copyOf" pre-fills the form from another transaction (Duplicate).
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (query.TryGetValue("copyOf", out var value) &&
+            Guid.TryParse(value?.ToString(), out var id))
+        {
+            _viewModel.CopyFromId = id;
+        }
     }
 
     protected override async void OnAppearing()

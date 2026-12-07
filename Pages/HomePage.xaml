@@ -309,6 +309,155 @@
                 </Grid>
             </VerticalStackLayout>
 
+            <!-- Recurring entries that are due -->
+            <VerticalStackLayout Spacing="12" IsVisible="{Binding HasDue}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Due now"
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           TextColor="{DynamicResource TextPrimary}" />
+
+                    <Label Text="Repeating entries waiting to be recorded"
+                           FontSize="12"
+                           TextColor="{DynamicResource TextMuted}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding DueEntries}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Border Padding="14"
+                                    BackgroundColor="{DynamicResource Surface}"
+                                    Stroke="{DynamicResource Warning}"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 16">
+
+                                <Grid ColumnDefinitions="*,Auto"
+                                      RowDefinitions="Auto,Auto,Auto"
+                                      ColumnSpacing="10"
+                                      RowSpacing="4">
+
+                                    <Label Text="{Binding Title}"
+                                           FontSize="15"
+                                           FontAttributes="Bold"
+                                           TextColor="{DynamicResource TextPrimary}"
+                                           LineBreakMode="TailTruncation" />
+
+                                    <Label Grid.Column="1"
+                                           Text="{Binding AmountText}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="{DynamicResource TextPrimary}" />
+
+                                    <Label Grid.Row="1"
+                                           Grid.ColumnSpan="2"
+                                           FontSize="12"
+                                           TextColor="{DynamicResource TextMuted}">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding DueText}" TextColor="{DynamicResource Warning}" />
+                                                <Span Text="  ·  " />
+                                                <Span Text="{Binding FrequencyText}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+
+                                    <HorizontalStackLayout Grid.Row="2"
+                                                           Grid.ColumnSpan="2"
+                                                           Spacing="8"
+                                                           Margin="0,6,0,0">
+                                        <Button Text="Record"
+                                                Clicked="OnRecordDueClicked"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="{DynamicResource Accent}"
+                                                TextColor="White"
+                                                FontAttributes="Bold"
+                                                FontSize="13"
+                                                CornerRadius="12"
+                                                HeightRequest="38"
+                                                Padding="18,0" />
+
+                                        <Button Text="Skip"
+                                                Clicked="OnSkipDueClicked"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="{DynamicResource SurfaceAlt}"
+                                                TextColor="{DynamicResource TextPrimary}"
+                                                FontSize="13"
+                                                CornerRadius="12"
+                                                HeightRequest="38"
+                                                Padding="18,0" />
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+
+            <!-- Monthly budgets -->
+            <VerticalStackLayout Spacing="12" IsVisible="{Binding HasBudgets}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Budgets this month"
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           TextColor="{DynamicResource TextPrimary}" />
+
+                    <Label Text="Personal spending against each category's limit"
+                           FontSize="12"
+                           TextColor="{DynamicResource TextMuted}" />
+                </VerticalStackLayout>
+
+                <Border Padding="16"
+                        BackgroundColor="{DynamicResource Surface}"
+                        Stroke="{DynamicResource Border}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16">
+
+                    <VerticalStackLayout Spacing="16" BindableLayout.ItemsSource="{Binding Budgets}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,Auto"
+                                      RowDefinitions="Auto,Auto,Auto"
+                                      RowSpacing="6">
+
+                                    <Label Text="{Binding CategoryName}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="{DynamicResource TextPrimary}" />
+
+                                    <Label Grid.Column="1"
+                                           Text="{Binding RemainingText}"
+                                           FontSize="12"
+                                           FontAttributes="Bold"
+                                           TextColor="{DynamicResource Success}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsOver}" Value="True">
+                                                <Setter Property="TextColor" Value="{DynamicResource Error}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+
+                                    <ProgressBar Grid.Row="1"
+                                                 Grid.ColumnSpan="2"
+                                                 Progress="{Binding Progress}"
+                                                 ProgressColor="{DynamicResource Accent}">
+                                        <ProgressBar.Triggers>
+                                            <DataTrigger TargetType="ProgressBar" Binding="{Binding IsOver}" Value="True">
+                                                <Setter Property="ProgressColor" Value="{DynamicResource Error}" />
+                                            </DataTrigger>
+                                        </ProgressBar.Triggers>
+                                    </ProgressBar>
+
+                                    <Label Grid.Row="2"
+                                           Grid.ColumnSpan="2"
+                                           Text="{Binding SpentText}"
+                                           FontSize="12"
+                                           TextColor="{DynamicResource TextMuted}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
             <!-- Loading and errors -->
             <VerticalStackLayout Spacing="8">
                 <ActivityIndicator IsRunning="{Binding IsBusy}"

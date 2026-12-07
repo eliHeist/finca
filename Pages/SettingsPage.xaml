@@ -263,6 +263,124 @@
                     </Grid>
                 </Border>
 
+                <!-- Payment methods -->
+                <Border
+                    Padding="16"
+                    BackgroundColor="{DynamicResource Surface}"
+                    Stroke="{DynamicResource Border}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16">
+
+                    <Grid ColumnDefinitions="52,*,Auto"
+                          ColumnSpacing="12">
+
+                        <Border
+                            WidthRequest="48"
+                            HeightRequest="48"
+                            BackgroundColor="{DynamicResource AccentTint}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 12"
+                            VerticalOptions="Center">
+
+                            <Image
+                                Source="icons/credit_card.png"
+                                WidthRequest="24"
+                                HeightRequest="24"
+                                Aspect="AspectFit"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center" />
+                        </Border>
+
+                        <VerticalStackLayout
+                            Grid.Column="1"
+                            Spacing="4"
+                            VerticalOptions="Center">
+
+                            <Label
+                                Text="Payment methods"
+                                FontSize="16"
+                                FontAttributes="Bold"
+                                TextColor="{DynamicResource TextPrimary}" />
+
+                            <Label
+                                Text="Cash, mobile money, bank and cards"
+                                FontSize="12"
+                                TextColor="{DynamicResource TextMuted}" />
+                        </VerticalStackLayout>
+
+                        <Image
+                            Grid.Column="2"
+                            Source="icons/chevron_right.png"
+                            WidthRequest="18"
+                            HeightRequest="18"
+                            VerticalOptions="Center" />
+
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Tapped="OnPaymentMethodsTapped" />
+                        </Grid.GestureRecognizers>
+                    </Grid>
+                </Border>
+
+                <!-- Recurring -->
+                <Border
+                    Padding="16"
+                    BackgroundColor="{DynamicResource Surface}"
+                    Stroke="{DynamicResource Border}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16">
+
+                    <Grid ColumnDefinitions="52,*,Auto"
+                          ColumnSpacing="12">
+
+                        <Border
+                            WidthRequest="48"
+                            HeightRequest="48"
+                            BackgroundColor="{DynamicResource AccentTint}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 12"
+                            VerticalOptions="Center">
+
+                            <Image
+                                Source="icons/repeat.png"
+                                WidthRequest="24"
+                                HeightRequest="24"
+                                Aspect="AspectFit"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center" />
+                        </Border>
+
+                        <VerticalStackLayout
+                            Grid.Column="1"
+                            Spacing="4"
+                            VerticalOptions="Center">
+
+                            <Label
+                                Text="Recurring entries"
+                                FontSize="16"
+                                FontAttributes="Bold"
+                                TextColor="{DynamicResource TextPrimary}" />
+
+                            <Label
+                                Text="Weekly and monthly entries and reminders"
+                                FontSize="12"
+                                TextColor="{DynamicResource TextMuted}" />
+                        </VerticalStackLayout>
+
+                        <Image
+                            Grid.Column="2"
+                            Source="icons/chevron_right.png"
+                            WidthRequest="18"
+                            HeightRequest="18"
+                            VerticalOptions="Center" />
+
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Tapped="OnRecurringTapped" />
+                        </Grid.GestureRecognizers>
+                    </Grid>
+                </Border>
+
             </VerticalStackLayout>
 
             <!-- Backup section -->

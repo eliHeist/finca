@@ -70,6 +70,12 @@ public static class MauiProgram
         builder.Services.AddTransient<ProjectDetailPage>();
         builder.Services.AddTransient<PurchaseItemViewModel>();
         builder.Services.AddTransient<PurchaseItemPage>();
+        builder.Services.AddTransient<PaymentMethodService>();
+        builder.Services.AddTransient<PaymentMethodsViewModel>();
+        builder.Services.AddTransient<PaymentMethodsPage>();
+        builder.Services.AddTransient<RecurringService>();
+        builder.Services.AddTransient<RecurringViewModel>();
+        builder.Services.AddTransient<RecurringPage>();
         builder.Services.AddTransient<BackupService>();
         builder.Services.AddTransient<RestoreService>();
         builder.Services.AddTransient<SettingsPage>();

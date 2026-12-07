@@ -144,6 +144,60 @@
                 </Border>
             </VerticalStackLayout>
 
+            <!-- Payment method -->
+            <VerticalStackLayout Spacing="10">
+                <Label
+                    Text="Received via"
+                    FontSize="14"
+                    FontAttributes="Bold"
+                    TextColor="{DynamicResource TextPrimary}" />
+
+                <Border
+                    BackgroundColor="{DynamicResource Surface}"
+                    Stroke="{DynamicResource Border}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 14"
+                    Padding="12,2">
+
+                    <Picker
+                        Title="Choose how"
+                        TitleColor="{DynamicResource TextMuted}"
+                        ItemsSource="{Binding PaymentMethods}"
+                        ItemDisplayBinding="{Binding Name}"
+                        SelectedItem="{Binding SelectedPaymentMethod}"
+                        TextColor="{DynamicResource TextPrimary}"
+                        BackgroundColor="Transparent" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Repeat -->
+            <VerticalStackLayout Spacing="10">
+                <Label
+                    Text="Repeat"
+                    FontSize="14"
+                    FontAttributes="Bold"
+                    TextColor="{DynamicResource TextPrimary}" />
+
+                <Border
+                    BackgroundColor="{DynamicResource Surface}"
+                    Stroke="{DynamicResource Border}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 14"
+                    Padding="12,2">
+
+                    <Picker
+                        ItemsSource="{Binding RepeatOptions}"
+                        SelectedItem="{Binding SelectedRepeat}"
+                        TextColor="{DynamicResource TextPrimary}"
+                        BackgroundColor="Transparent" />
+                </Border>
+
+                <Label
+                    Text="Home will remind you when it is due again, so you can record it in one tap."
+                    FontSize="12"
+                    TextColor="{DynamicResource TextMuted}"
+                    LineBreakMode="WordWrap" />
+            </VerticalStackLayout>
             <!-- Description -->
             <VerticalStackLayout Spacing="10">
                 <Label

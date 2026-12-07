@@ -33,6 +33,11 @@ public sealed class FinanceDbContext(
     public DbSet<ProjectItemCharge> ProjectItemCharges =>
         Set<ProjectItemCharge>();
 
+    // Also created by SchemaUpgrader step 3; keep in sync.
+    public DbSet<PaymentMethod> PaymentMethods => Set<PaymentMethod>();
+
+    public DbSet<RecurringEntry> RecurringEntries => Set<RecurringEntry>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -85,5 +90,11 @@ public sealed class FinanceDbContext(
 
         modelBuilder.Entity<FinanceTransaction>()
             .HasIndex(x => x.RelatedTransactionId);
+
+        modelBuilder.Entity<FinanceTransaction>()
+            .HasIndex(x => x.PaymentMethodId);
+
+        modelBuilder.Entity<RecurringEntry>()
+            .HasIndex(x => x.NextDueDate);
     }
 }

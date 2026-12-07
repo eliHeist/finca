@@ -164,6 +164,63 @@ public sealed class ReportService(
             incomeCategories);
     }
 
+    /// <summary>
+    /// Budgeted expense categories with what was spent on them from the
+    /// personal account in the month containing <paramref name="day"/>,
+    /// up to and including that day. Externally funded spending does not
+    /// use up a budget.
+    /// </summary>
+    public async Task<List<BudgetRow>> GetBudgetsAsync(DateTime day)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+
+        var budgeted = await db.Categories
+            .AsNoTracking()
+            .Where(c =>
+                c.IsActive &&
+                c.Kind == TransactionKind.Expense &&
+                c.MonthlyBudget != null &&
+                c.MonthlyBudget > 0)
+            .OrderBy(c => c.Name)
+            .ToListAsync();
+
+        if (budgeted.Count == 0)
+            return [];
+
+        var from = new DateTime(day.Year, day.Month, 1);
+        var until = day.Date.AddDays(1);
+
+        var personalIds = await db.Accounts
+            .Where(a => a.Type == AccountType.Personal)
+            .Select(a => a.Id)
+            .ToListAsync();
+
+        var ids = budgeted.Select(c => c.Id).ToList();
+
+        var spent = await db.Transactions
+            .Where(t =>
+                t.IsPosted &&
+                t.Kind == TransactionKind.Expense &&
+                t.OccurredAt >= from &&
+                t.OccurredAt < until &&
+                t.SourceAccountId != null &&
+                personalIds.Contains(t.SourceAccountId.Value) &&
+                t.CategoryId != null &&
+                ids.Contains(t.CategoryId.Value))
+            .GroupBy(t => t.CategoryId!.Value)
+            .Select(g => new { g.Key, Total = g.Sum(t => t.Amount) })
+            .ToDictionaryAsync(x => x.Key, x => x.Total);
+
+        return budgeted
+            .Select(c => new BudgetRow(
+                c.Id,
+                c.Name,
+                c.MonthlyBudget!.Value,
+                spent.GetValueOrDefault(c.Id)))
+            .OrderByDescending(b => b.Progress)
+            .ToList();
+    }
+
     private static string GetCategoryName(
         Guid? categoryId,
         Dictionary<Guid, string> categories)
@@ -185,6 +242,26 @@ public sealed class ReportService(
             ? 0
             : amount * 100d / total;
     }
+}
+
+public sealed record BudgetRow(
+    Guid CategoryId,
+    string CategoryName,
+    long Budget,
+    long Spent)
+{
+    public long Remaining => Budget - Spent;
+
+    public bool IsOver => Spent > Budget;
+
+    // 0..1 for a ProgressBar; over budget shows full.
+    public double Progress => Budget <= 0 ? 0 : Math.Min(1d, (double)Spent / Budget);
+
+    public string SpentText => $"{Money.Format(Spent)} of {Money.Format(Budget)}";
+
+    public string RemainingText => IsOver
+        ? $"{Money.Format(-Remaining)} over"
+        : $"{Money.Format(Remaining)} left";
 }
 
 public sealed record ExternalFundingRow(

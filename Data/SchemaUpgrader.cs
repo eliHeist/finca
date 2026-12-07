@@ -1,4 +1,5 @@
 using System.Data.Common;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 
 namespace FinanceTracker.Data;
@@ -17,6 +18,11 @@ namespace FinanceTracker.Data;
 /// - A brand-new database is created from the current model and stamped
 ///   with <see cref="LatestVersion"/>, so steps only run on older databases.
 /// - Use plain SQLite SQL (e.g. ALTER TABLE ... ADD COLUMN ... NOT NULL DEFAULT ...).
+/// - Make steps safe to repeat: CREATE ... IF NOT EXISTS, and write
+///   ALTER TABLE "T" ADD COLUMN "C" exactly so (quoted names), which the
+///   runner skips when the column already exists.
+/// - Add the step's reverse to BackToVersion... in SchemaUpgradeTests so the
+///   parity test proves an upgraded database matches a new one.
 /// </summary>
 public static class SchemaUpgrader
 {
@@ -73,6 +79,45 @@ public static class SchemaUpgrader
             CREATE INDEX IF NOT EXISTS "IX_ProjectItemCharges_ItemId"
                 ON "ProjectItemCharges" ("ItemId");
             """),
+
+        // 3: Payment methods, monthly category budgets and recurring entries.
+        //    Mirrors Models/PaymentMethod.cs, Models/RecurringEntry.cs and the
+        //    new FinanceTransaction.PaymentMethodId / Category.MonthlyBudget.
+        //    Existing rows get NULL (no method, no budget).
+        (3, """
+            CREATE TABLE IF NOT EXISTS "PaymentMethods" (
+                "Id" TEXT NOT NULL CONSTRAINT "PK_PaymentMethods" PRIMARY KEY,
+                "Name" TEXT NOT NULL,
+                "IsActive" INTEGER NOT NULL,
+                "SortOrder" INTEGER NOT NULL,
+                "CreatedAtUtc" TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS "RecurringEntries" (
+                "Id" TEXT NOT NULL CONSTRAINT "PK_RecurringEntries" PRIMARY KEY,
+                "Kind" INTEGER NOT NULL,
+                "Amount" INTEGER NOT NULL,
+                "Description" TEXT NOT NULL,
+                "CategoryId" TEXT NOT NULL,
+                "PaymentMethodId" TEXT NULL,
+                "OrganizationId" TEXT NULL,
+                "Frequency" INTEGER NOT NULL,
+                "StartDate" TEXT NOT NULL,
+                "NextDueDate" TEXT NOT NULL,
+                "IsActive" INTEGER NOT NULL,
+                "CreatedAtUtc" TEXT NOT NULL
+            );
+
+            ALTER TABLE "Transactions" ADD COLUMN "PaymentMethodId" TEXT NULL;
+
+            ALTER TABLE "Categories" ADD COLUMN "MonthlyBudget" INTEGER NULL;
+
+            CREATE INDEX IF NOT EXISTS "IX_Transactions_PaymentMethodId"
+                ON "Transactions" ("PaymentMethodId");
+
+            CREATE INDEX IF NOT EXISTS "IX_RecurringEntries_NextDueDate"
+                ON "RecurringEntries" ("NextDueDate");
+            """),
     ];
 
     public static int LatestVersion => Steps[^1].Version;
@@ -96,13 +141,44 @@ public static class SchemaUpgrader
             await using var transaction =
                 await db.Database.BeginTransactionAsync();
 
-            if (!string.IsNullOrWhiteSpace(sql))
-                await db.Database.ExecuteSqlRawAsync(sql);
+            var pending = await DropExistingColumnsAsync(db, sql);
+
+            if (!string.IsNullOrWhiteSpace(pending))
+                await db.Database.ExecuteSqlRawAsync(pending);
 
             await SetVersionAsync(db, version);
 
             await transaction.CommitAsync();
         }
+    }
+
+    private static readonly Regex AddColumn = new(
+        """ALTER TABLE "(\w+)" ADD COLUMN "(\w+)"[^;]*;""",
+        RegexOptions.IgnoreCase);
+
+    /// <summary>
+    /// SQLite has no ADD COLUMN IF NOT EXISTS, so a step re-run on a database
+    /// that already has the column (e.g. created by a newer model but never
+    /// stamped) would fail every start. Such statements are left out; the
+    /// CREATE ... IF NOT EXISTS statements are already safe to repeat.
+    /// </summary>
+    private static async Task<string> DropExistingColumnsAsync(
+        FinanceDbContext db, string sql)
+    {
+        foreach (Match match in AddColumn.Matches(sql))
+        {
+            var table = match.Groups[1].Value;
+            var column = match.Groups[2].Value;
+
+            var exists = await db.Database
+                .SqlQuery<int>($"SELECT COUNT(*) AS \"Value\" FROM pragma_table_info({table}) WHERE name = {column}")
+                .SingleAsync() > 0;
+
+            if (exists)
+                sql = sql.Replace(match.Value, string.Empty);
+        }
+
+        return sql;
     }
 
     private static async Task<int> GetVersionAsync(FinanceDbContext db)

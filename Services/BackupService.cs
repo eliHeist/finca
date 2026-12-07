@@ -60,7 +60,9 @@ public sealed class BackupService(
             data.ProjectItems,
             data.ProjectItemCharges,
             data.LedgerEntries,
-            data.AllowancePolicies
+            data.AllowancePolicies,
+            data.PaymentMethods,
+            data.RecurringEntries
         };
 
         await using (var stream = File.Create(path))
@@ -94,6 +96,8 @@ public sealed class BackupService(
             AddCsv(zip, "project-item-charges.csv", ToCsv(data.ProjectItemCharges));
             AddCsv(zip, "ledger-entries.csv", ToCsv(data.LedgerEntries));
             AddCsv(zip, "allowance-policies.csv", ToCsv(data.AllowancePolicies));
+            AddCsv(zip, "payment-methods.csv", ToCsv(data.PaymentMethods));
+            AddCsv(zip, "recurring-entries.csv", ToCsv(data.RecurringEntries));
         }
 
         return new BackupFile(path, "application/zip");
@@ -131,7 +135,9 @@ public sealed class BackupService(
             await db.ProjectItems.AsNoTracking().ToListAsync(),
             await db.ProjectItemCharges.AsNoTracking().ToListAsync(),
             await db.LedgerEntries.AsNoTracking().ToListAsync(),
-            await db.AllowancePolicies.AsNoTracking().ToListAsync());
+            await db.AllowancePolicies.AsNoTracking().ToListAsync(),
+            await db.PaymentMethods.AsNoTracking().ToListAsync(),
+            await db.RecurringEntries.AsNoTracking().ToListAsync());
     }
 
     private static string BuildReadableTransactions(BackupData data)
@@ -228,7 +234,9 @@ public sealed class BackupService(
         List<ProjectItem> ProjectItems,
         List<ProjectItemCharge> ProjectItemCharges,
         List<LedgerEntry> LedgerEntries,
-        List<AllowancePolicy> AllowancePolicies);
+        List<AllowancePolicy> AllowancePolicies,
+        List<PaymentMethod> PaymentMethods,
+        List<RecurringEntry> RecurringEntries);
 }
 
 public sealed record BackupFile(string Path, string ContentType);

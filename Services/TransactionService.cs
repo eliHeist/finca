@@ -13,7 +13,8 @@ public sealed class TransactionService(
         string description,
         DateTime occurredAt,
         bool externallyFunded = false,
-        Guid? externalSourceId = null)
+        Guid? externalSourceId = null,
+        Guid? paymentMethodId = null)
     {
         ValidateAmount(amount);
 
@@ -28,7 +29,8 @@ public sealed class TransactionService(
             description,
             occurredAt,
             externallyFunded,
-            externalSourceId);
+            externalSourceId,
+            paymentMethodId);
 
         await db.SaveChangesAsync();
         await dbTransaction.CommitAsync();
@@ -48,7 +50,8 @@ public sealed class TransactionService(
         string description,
         DateTime occurredAt,
         bool externallyFunded,
-        Guid? externalSourceId)
+        Guid? externalSourceId,
+        Guid? paymentMethodId = null)
     {
         ValidateAmount(amount);
 
@@ -63,6 +66,8 @@ public sealed class TransactionService(
         if (externallyFunded && externalSourceId is null)
             throw new ArgumentException(
                 "Select the external funding source.");
+
+        await ValidatePaymentMethodAsync(db, paymentMethodId);
 
         if (externalSourceId is Guid sourceId &&
             !await db.Organizations.AnyAsync(o =>
@@ -91,6 +96,7 @@ public sealed class TransactionService(
             SourceAccountId = account.Id,
             CategoryId = category.Id,
             OrganizationId = externalSourceId,
+            PaymentMethodId = paymentMethodId,
             IsPosted = true
         };
 
@@ -123,11 +129,29 @@ public sealed class TransactionService(
         long amount,
         Guid categoryId,
         string description,
-        DateTime occurredAt)
+        DateTime occurredAt,
+        Guid? paymentMethodId = null)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+
+        var income = await AddIncomeAsync(
+            db, amount, categoryId, description, occurredAt, paymentMethodId);
+
+        await db.SaveChangesAsync();
+        return income.Id;
+    }
+
+    /// <summary>Validates and stages genuine income without saving.</summary>
+    internal static async Task<FinanceTransaction> AddIncomeAsync(
+        FinanceDbContext db,
+        long amount,
+        Guid categoryId,
+        string description,
+        DateTime occurredAt,
+        Guid? paymentMethodId = null)
     {
         ValidateAmount(amount);
-
-        await using var db = await dbFactory.CreateDbContextAsync();
+        await ValidatePaymentMethodAsync(db, paymentMethodId);
 
         var category = await db.Categories
             .FirstOrDefaultAsync(c =>
@@ -151,13 +175,12 @@ public sealed class TransactionService(
             Description = description.Trim(),
             DestinationAccountId = personalAccount.Id,
             CategoryId = category.Id,
+            PaymentMethodId = paymentMethodId,
             IsPosted = true
         };
 
         db.Transactions.Add(income);
-        await db.SaveChangesAsync();
-
-        return income.Id;
+        return income;
     }
     
     public async Task UpdateExpenseAsync(
@@ -338,4 +361,47 @@ public sealed class TransactionService(
                 nameof(amount),
                 "Amount must be greater than zero.");
     }
+
+    private static async Task ValidatePaymentMethodAsync(
+        FinanceDbContext db,
+        Guid? paymentMethodId)
+    {
+        if (paymentMethodId is Guid id &&
+            !await db.PaymentMethods.AnyAsync(m => m.Id == id && m.IsActive))
+        {
+            throw new InvalidOperationException(
+                "The selected payment method is unavailable.");
+        }
+    }
+
+    /// <summary>
+    /// The details of a transaction to pre-fill a new entry with
+    /// (Duplicate). Offsets cannot be copied; copy their expense.
+    /// </summary>
+    public async Task<TransactionTemplate> GetTemplateAsync(Guid transactionId)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+
+        var t = await db.Transactions
+            .AsNoTracking()
+            .FirstOrDefaultAsync(t =>
+                t.Id == transactionId && !t.IsExternalFundingOffset)
+            ?? throw new InvalidOperationException("Transaction not found.");
+
+        return new TransactionTemplate(
+            t.Kind,
+            t.Amount,
+            t.CategoryId,
+            t.Description,
+            t.Kind == TransactionKind.Expense ? t.OrganizationId : null,
+            t.PaymentMethodId);
+    }
 }
+
+public sealed record TransactionTemplate(
+    TransactionKind Kind,
+    long Amount,
+    Guid? CategoryId,
+    string Description,
+    Guid? ExternalSourceId,
+    Guid? PaymentMethodId);

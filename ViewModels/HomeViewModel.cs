@@ -7,7 +7,8 @@ namespace FinanceTracker.ViewModels;
 
 public partial class HomeViewModel(
     ReportService reportService,
-    DashboardService dashboardService) : ObservableObject
+    DashboardService dashboardService,
+    RecurringService recurringService) : ObservableObject
 {
     [ObservableProperty]
     private string totalFunds = "UGX 0";
@@ -32,6 +33,16 @@ public partial class HomeViewModel(
 
     public ObservableCollection<RecentTransaction> RecentTransactions { get; } = [];
 
+    public ObservableCollection<RecurringRow> DueEntries { get; } = [];
+
+    public ObservableCollection<BudgetRow> Budgets { get; } = [];
+
+    [ObservableProperty]
+    private bool hasDue;
+
+    [ObservableProperty]
+    private bool hasBudgets;
+
     [RelayCommand]
     public async Task LoadAsync()
     {
@@ -48,6 +59,8 @@ public partial class HomeViewModel(
 
             var report = await reportService.GetReportAsync(start, today);
             var recent = await dashboardService.GetRecentAsync();
+            var due = await recurringService.GetDueAsync(today);
+            var budgets = await reportService.GetBudgetsAsync(today);
 
             TotalFunds = Money.Format(report.TotalFunds);
             GenuineIncome = Money.Format(report.GenuineIncome);
@@ -59,6 +72,16 @@ public partial class HomeViewModel(
 
             foreach (var transaction in recent)
                 RecentTransactions.Add(transaction);
+
+            DueEntries.Clear();
+            foreach (var entry in due)
+                DueEntries.Add(entry);
+            HasDue = DueEntries.Count > 0;
+
+            Budgets.Clear();
+            foreach (var budget in budgets)
+                Budgets.Add(budget);
+            HasBudgets = Budgets.Count > 0;
         }
         catch (Exception ex)
         {
@@ -68,5 +91,27 @@ public partial class HomeViewModel(
         {
             IsBusy = false;
         }
+    }
+
+    public Task RecordDueAsync(RecurringRow entry, long amount) =>
+        RunAsync(() => recurringService.RecordAsync(entry.Id, amount));
+
+    public Task SkipDueAsync(RecurringRow entry) =>
+        RunAsync(() => recurringService.SkipAsync(entry.Id));
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        try
+        {
+            ErrorMessage = string.Empty;
+            await action();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+            return;
+        }
+
+        await LoadAsync();
     }
 }

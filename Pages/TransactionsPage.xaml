@@ -8,9 +8,23 @@
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False">
 
+    <ContentPage.Resources>
+        <Style x:Key="FilterChip" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
+            <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="BorderColor" Value="{DynamicResource Border}" />
+            <Setter Property="BorderWidth" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="HeightRequest" Value="34" />
+            <Setter Property="MinimumHeightRequest" Value="34" />
+        </Style>
+    </ContentPage.Resources>
+
     <Grid Padding="22,24"
           RowDefinitions="Auto,Auto,*"
-          RowSpacing="18">
+          RowSpacing="16">
 
         <!-- Header: back button and text inline -->
         <Grid Grid.Row="0"
@@ -62,13 +76,51 @@
             </VerticalStackLayout>
         </Grid>
 
-        <!-- Error message -->
-        <Label
-            Grid.Row="1"
-            Text="{Binding ErrorMessage}"
-            TextColor="{DynamicResource Error}"
-            FontSize="13"
-            LineBreakMode="WordWrap" />
+        <!-- Search and filters -->
+        <VerticalStackLayout Grid.Row="1" Spacing="10">
+
+            <Border
+                BackgroundColor="{DynamicResource Surface}"
+                Stroke="{DynamicResource Border}"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 14"
+                Padding="14,2">
+
+                <Entry
+                    Text="{Binding SearchText}"
+                    Placeholder="Search description, category, source"
+                    PlaceholderColor="{DynamicResource TextMuted}"
+                    TextColor="{DynamicResource TextPrimary}"
+                    BackgroundColor="Transparent"
+                    ReturnType="Search"
+                    ClearButtonVisibility="WhileEditing" />
+            </Border>
+
+            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                <HorizontalStackLayout Spacing="8">
+                    <Button Text="{Binding KindLabel}" Clicked="OnKindFilterClicked" Style="{StaticResource FilterChip}" />
+                    <Button Text="{Binding PeriodLabel}" Clicked="OnPeriodFilterClicked" Style="{StaticResource FilterChip}" />
+                    <Button Text="{Binding MethodLabel}" Clicked="OnMethodFilterClicked" Style="{StaticResource FilterChip}" />
+                    <Button Text="Clear"
+                            Command="{Binding ClearFiltersCommand}"
+                            IsVisible="{Binding HasFilters}"
+                            Style="{StaticResource FilterChip}"
+                            TextColor="{DynamicResource Accent}" />
+                </HorizontalStackLayout>
+            </ScrollView>
+
+            <Label
+                Text="{Binding Summary}"
+                FontSize="12"
+                TextColor="{DynamicResource TextMuted}" />
+
+            <!-- Error message -->
+            <Label
+                Text="{Binding ErrorMessage}"
+                TextColor="{DynamicResource Error}"
+                FontSize="13"
+                LineBreakMode="WordWrap" />
+        </VerticalStackLayout>
 
         <!-- Transaction list -->
         <CollectionView
@@ -90,14 +142,14 @@
                         HorizontalOptions="Center" />
 
                     <Label
-                        Text="No transactions yet"
+                        Text="No transactions found"
                         FontSize="18"
                         FontAttributes="Bold"
                         TextColor="{DynamicResource TextPrimary}"
                         HorizontalTextAlignment="Center" />
 
                     <Label
-                        Text="Your income and expenses will appear here."
+                        Text="Nothing matches yet. Add an entry or change the filters."
                         FontSize="13"
                         TextColor="{DynamicResource TextMuted}"
                         HorizontalTextAlignment="Center" />
@@ -248,7 +300,7 @@
                                 Grid.Row="2"
                                 Grid.Column="0"
                                 Grid.ColumnSpan="2"
-                                Text="{Binding SourceName}"
+                                Text="{Binding Details}"
                                 FontSize="12"
                                 TextColor="{DynamicResource TextMuted}"
                                 LineBreakMode="TailTruncation" />

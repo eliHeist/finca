@@ -1,43 +1,28 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using FinanceTracker.Data;
 using FinanceTracker.Models;
 using FinanceTracker.Services;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.ObjectModel;
-using System.Globalization;
 
 namespace FinanceTracker.ViewModels;
 
 public partial class ExpenseViewModel(
     IDbContextFactory<FinanceDbContext> dbFactory,
-    TransactionService transactionService) : ObservableObject
+    TransactionService transactionService,
+    RecurringService recurringService)
+    : EntryFormViewModel(dbFactory, transactionService, recurringService)
 {
-    [ObservableProperty] private string amount = string.Empty;
-    [ObservableProperty] private string description = string.Empty;
-    [ObservableProperty] private DateTime occurredAt = DateTime.Today;
     [ObservableProperty] private bool isExternallyFunded;
-    [ObservableProperty] private Category? selectedCategory;
     [ObservableProperty] private Organization? selectedSource;
-    [ObservableProperty] private bool isBusy;
-    [ObservableProperty] private string statusMessage = string.Empty;
 
-    public ObservableCollection<Category> Categories { get; } = [];
     public ObservableCollection<Organization> Sources { get; } = [];
 
-    [RelayCommand]
-    public async Task LoadAsync()
+    protected override TransactionKind Kind => TransactionKind.Expense;
+
+    protected override async Task LoadOptionsAsync(FinanceDbContext db)
     {
-        await using var db = await dbFactory.CreateDbContextAsync();
-
-        Categories.Clear();
-        Sources.Clear();
-
-        var categories = await db.Categories
-            .AsNoTracking()
-            .Where(c => c.IsActive && c.Kind == TransactionKind.Expense)
-            .OrderBy(c => c.Name)
-            .ToListAsync();
+        var sourceId = SelectedSource?.Id;
 
         var sources = await db.Organizations
             .AsNoTracking()
@@ -45,80 +30,41 @@ public partial class ExpenseViewModel(
             .OrderBy(o => o.Name)
             .ToListAsync();
 
-        foreach (var category in categories)
-            Categories.Add(category);
-
+        Sources.Clear();
         foreach (var source in sources)
             Sources.Add(source);
 
-        SelectedCategory ??= Categories.FirstOrDefault();
-        SelectedSource ??= Sources.FirstOrDefault();
+        SelectedSource = Sources.FirstOrDefault(s => s.Id == sourceId)
+            ?? Sources.FirstOrDefault();
     }
 
-    [RelayCommand]
-    public async Task SaveAsync()
+    protected override void ApplyTemplate(TransactionTemplate template)
     {
-        if (IsBusy)
-            return;
+        var source = Sources.FirstOrDefault(s => s.Id == template.ExternalSourceId);
 
-        StatusMessage = string.Empty;
-
-        if (!long.TryParse(
-                Amount,
-                NumberStyles.AllowThousands,
-                CultureInfo.InvariantCulture,
-                out var parsedAmount) || parsedAmount <= 0)
-        {
-            StatusMessage = "Enter a valid amount in UGX.";
-            return;
-        }
-
-        if (SelectedCategory is null)
-        {
-            StatusMessage = "Choose an expense category.";
-            return;
-        }
-
-        if (IsExternallyFunded && SelectedSource is null)
-        {
-            StatusMessage = "Choose the external funding source.";
-            return;
-        }
-
-        var saved = false;
-
-        try
-        {
-            IsBusy = true;
-
-            await transactionService.RecordExpenseAsync(
-                amount: parsedAmount,
-                categoryId: SelectedCategory.Id,
-                description: Description.Trim(),
-                occurredAt: OccurredAt,
-                externallyFunded: IsExternallyFunded,
-                externalSourceId: IsExternallyFunded
-                    ? SelectedSource!.Id
-                    : null);
-
-            Amount = string.Empty;
-            Description = string.Empty;
-            OccurredAt = DateTime.Today;
-            IsExternallyFunded = false;
-            StatusMessage = "Expense saved successfully.";
-            saved = true;
-        }
-        catch (Exception ex)
-        {
-            StatusMessage = $"Unable to save expense: {ex.Message}";
-        }
-        finally
-        {
-            IsBusy = false;
-        }
-
-        // Stay on the form after a failure so the error stays visible.
-        if (saved)
-            await Shell.Current.GoToAsync("//HomePage");
+        // A copy of an expense from a since-deactivated source is personal.
+        IsExternallyFunded = source is not null;
+        if (source is not null)
+            SelectedSource = source;
     }
+
+    protected override string? Validate() =>
+        IsExternallyFunded && SelectedSource is null
+            ? "Choose the external funding source."
+            : null;
+
+    protected override Guid? ExternalSourceId =>
+        IsExternallyFunded ? SelectedSource?.Id : null;
+
+    protected override void Reset() => IsExternallyFunded = false;
+
+    protected override Task RecordAsync(long amount, Guid categoryId, Guid? paymentMethodId) =>
+        Transactions.RecordExpenseAsync(
+            amount: amount,
+            categoryId: categoryId,
+            description: Description.Trim(),
+            occurredAt: OccurredAt,
+            externallyFunded: IsExternallyFunded,
+            externalSourceId: ExternalSourceId,
+            paymentMethodId: paymentMethodId);
 }

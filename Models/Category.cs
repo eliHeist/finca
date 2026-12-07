@@ -9,6 +9,9 @@ public sealed class Category
     public TransactionKind Kind { get; set; }
 
     public bool IsActive { get; set; } = true;
+
+    // Monthly spending limit for expense categories (whole UGX).
+    public long? MonthlyBudget { get; set; }
 }
 
 public enum TransactionKind

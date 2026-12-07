@@ -71,6 +71,25 @@ public sealed class CategoryService(
         await db.SaveChangesAsync();
     }
 
+    /// <summary>Sets or clears (null or 0) an expense category's monthly budget.</summary>
+    public async Task SetBudgetAsync(Guid id, long? monthlyBudget)
+    {
+        if (monthlyBudget < 0)
+            throw new ArgumentException("Budget cannot be negative.");
+
+        await using var db = await dbFactory.CreateDbContextAsync();
+
+        var category = await db.Categories.FindAsync(id)
+            ?? throw new InvalidOperationException("Category not found.");
+
+        if (category.Kind != TransactionKind.Expense)
+            throw new InvalidOperationException(
+                "Budgets are for expense categories.");
+
+        category.MonthlyBudget = monthlyBudget is > 0 ? monthlyBudget : null;
+        await db.SaveChangesAsync();
+    }
+
     public async Task SetActiveAsync(Guid id, bool isActive)
     {
         await using var db = await dbFactory.CreateDbContextAsync();

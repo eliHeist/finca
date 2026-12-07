@@ -29,5 +29,8 @@ public sealed class FinanceTransaction
 
     public bool IsPosted { get; set; }
 
+    // Cash, mobile money, bank... (optional label, see PaymentMethod)
+    public Guid? PaymentMethodId { get; set; }
+
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 }
