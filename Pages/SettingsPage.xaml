@@ -212,6 +212,33 @@
 
             </VerticalStackLayout>
 
+            <!-- Export (for moving data to the new Arupiya app) -->
+            <VerticalStackLayout Spacing="12">
+
+                <Label
+                    Text="BACKUP"
+                    FontSize="12"
+                    FontAttributes="Bold"
+                    TextColor="{StaticResource TextMuted}" />
+
+                <Button
+                    x:Name="ExportButton"
+                    Text="Export database"
+                    Clicked="OnExportClicked"
+                    BackgroundColor="{StaticResource Accent}"
+                    TextColor="White"
+                    FontSize="15"
+                    FontAttributes="Bold"
+                    CornerRadius="14"
+                    HeightRequest="50" />
+
+                <Label
+                    Text="Saves a copy of all your records as a .db file. Import it in the new Arupiya app."
+                    FontSize="12"
+                    TextColor="{StaticResource TextMuted}"
+                    LineBreakMode="WordWrap" />
+            </VerticalStackLayout>
+
             <!-- About section -->
             <VerticalStackLayout Spacing="2">
 

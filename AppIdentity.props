@@ -4,8 +4,8 @@
         <ApplicationId>com.dakdot.financetracker</ApplicationId>
         <ApplicationTitle>Arupiya</ApplicationTitle>
 
-        <ApplicationDisplayVersion>1.12</ApplicationDisplayVersion>
-		<ApplicationVersion>1</ApplicationVersion>
+        <ApplicationDisplayVersion>1.12.1</ApplicationDisplayVersion>
+		<ApplicationVersion>2</ApplicationVersion>
     </PropertyGroup>
 
     <ItemGroup>
