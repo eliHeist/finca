@@ -22,30 +22,10 @@ public static class SchemaUpgrader
 {
     private static readonly (int Version, string Sql)[] Steps =
     [
-        // 1: Normalize accounts from the pre-1.0 data model into the
-        //    single Personal + single External account model.
-        (1, """
-            UPDATE Accounts
-            SET Type = 0, IsActive = 1
-            WHERE Name = 'Personal Funds';
-
-            UPDATE Accounts
-            SET Type = 1, IsActive = 1
-            WHERE Name = 'Company Funds';
-
-            UPDATE Accounts
-            SET Type = 1, IsActive = 0
-            WHERE Name IN (
-                'Company Owes Me',
-                'I Owe Company',
-                'Expenses',
-                'Income'
-            );
-
-            UPDATE Accounts
-            SET Type = 1, IsActive = 0
-            WHERE Type NOT IN (0, 1);
-            """),
+        // 1: Baseline. Marks databases from v1.12 and earlier as tracked
+        //    without changing any data. Existing accounts, sources and
+        //    transactions on users' phones are left exactly as they are.
+        (1, string.Empty),
     ];
 
     public static int LatestVersion => Steps[^1].Version;
@@ -69,7 +49,9 @@ public static class SchemaUpgrader
             await using var transaction =
                 await db.Database.BeginTransactionAsync();
 
-            await db.Database.ExecuteSqlRawAsync(sql);
+            if (!string.IsNullOrWhiteSpace(sql))
+                await db.Database.ExecuteSqlRawAsync(sql);
+
             await SetVersionAsync(db, version);
 
             await transaction.CommitAsync();

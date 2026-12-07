@@ -10,10 +10,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-There are no test projects and no linter configured. Verify changes by building:
+There are no test projects and no linter configured. Builds are slow, so build only when needed (not after every change), and always with the beta identity — the beta app is the one in daily use:
 
 ```powershell
-dotnet build -f net10.0-android
+dotnet build -f net10.0-android -p:ApplicationId=com.dakdot.financetracker.beta "-p:ApplicationTitle=Arupiya Beta"
 ```
 
 Release APKs (from README):
