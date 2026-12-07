@@ -69,3 +69,26 @@ public class ReportTests
         Assert.Equal(70_000, balances.Single(b => b.Type == Models.AccountType.External).Balance);
     }
 }
+
+public class TrendTests
+{
+    [Fact]
+    public async Task Trend_has_one_row_per_month_matching_the_report()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var transactions = new TransactionService(db);
+
+        await transactions.RecordIncomeAsync(900_000, await db.CategoryAsync("Salary"), "", new DateTime(2026, 2, 28));
+        await transactions.RecordExpenseAsync(100_000, await db.CategoryAsync("Food"), "", new DateTime(2026, 3, 1));
+        await transactions.RecordExpenseAsync(40_000, await db.CategoryAsync("Food"), "", new DateTime(2026, 4, 16));
+
+        var trend = await new ReportService(db).GetMonthlyTrendAsync(new DateTime(2026, 4, 15), months: 3);
+
+        Assert.Equal([new DateTime(2026, 2, 1), new DateTime(2026, 3, 1), new DateTime(2026, 4, 1)],
+            trend.Select(t => t.Month));
+        Assert.Equal(900_000, trend[0].Income);
+        Assert.Equal(100_000, trend[1].PersonalExpenses);
+        // The current month only runs to "today".
+        Assert.Equal(0, trend[2].PersonalExpenses);
+    }
+}

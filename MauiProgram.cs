@@ -50,6 +50,7 @@ public static class MauiProgram
         builder.Services.AddTransient<IncomeViewModel>();
         builder.Services.AddTransient<IncomePage>();
         builder.Services.AddTransient<ReportService>();
+        builder.Services.AddTransient<ReportPdfService>();
         builder.Services.AddTransient<ReportsViewModel>();
         builder.Services.AddTransient<ReportsPage>();
         builder.Services.AddTransient<DashboardService>();

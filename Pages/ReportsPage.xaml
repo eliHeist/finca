@@ -7,6 +7,20 @@
     BackgroundColor="{DynamicResource PageBackground}"
     Shell.NavBarIsVisible="False">
 
+    <ContentPage.Resources>
+        <Style x:Key="RangeChip" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="{DynamicResource PageBackground}" />
+            <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="BorderColor" Value="{DynamicResource Border}" />
+            <Setter Property="BorderWidth" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="HeightRequest" Value="32" />
+            <Setter Property="MinimumHeightRequest" Value="32" />
+        </Style>
+    </ContentPage.Resources>
+
     <ScrollView>
         <VerticalStackLayout Padding="22,28" Spacing="24">
 
@@ -40,6 +54,15 @@
                         FontAttributes="Bold"
                         TextColor="{DynamicResource TextPrimary}" />
 
+                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                        <HorizontalStackLayout Spacing="8">
+                            <Button Text="This month" Command="{Binding SetRangeCommand}" CommandParameter="month" Style="{StaticResource RangeChip}" />
+                            <Button Text="Last month" Command="{Binding SetRangeCommand}" CommandParameter="last" Style="{StaticResource RangeChip}" />
+                            <Button Text="3 months" Command="{Binding SetRangeCommand}" CommandParameter="3m" Style="{StaticResource RangeChip}" />
+                            <Button Text="This year" Command="{Binding SetRangeCommand}" CommandParameter="year" Style="{StaticResource RangeChip}" />
+                            <Button Text="12 months" Command="{Binding SetRangeCommand}" CommandParameter="12m" Style="{StaticResource RangeChip}" />
+                        </HorizontalStackLayout>
+                    </ScrollView>
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
 
                         <VerticalStackLayout Spacing="8">
@@ -100,6 +123,15 @@
                         CornerRadius="14"
                         HeightRequest="50" />
 
+                    <Button
+                        Text="Export PDF summary"
+                        Clicked="OnExportPdfClicked"
+                        BackgroundColor="{DynamicResource SurfaceAlt}"
+                        TextColor="{DynamicResource TextPrimary}"
+                        FontSize="14"
+                        CornerRadius="14"
+                        HeightRequest="46" />
+
                     <ActivityIndicator
                         IsRunning="{Binding IsBusy}"
                         IsVisible="{Binding IsBusy}"
@@ -110,6 +142,46 @@
                         Text="{Binding ErrorMessage}"
                         TextColor="{DynamicResource Error}"
                         FontSize="13"
+                        LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Month-by-month trend -->
+            <Border
+                Padding="18"
+                BackgroundColor="{DynamicResource Surface}"
+                Stroke="{DynamicResource Border}"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 16">
+
+                <VerticalStackLayout Spacing="12">
+                    <Label
+                        Text="Last 6 months"
+                        FontSize="17"
+                        FontAttributes="Bold"
+                        TextColor="{DynamicResource TextPrimary}" />
+
+                    <GraphicsView x:Name="TrendChart" HeightRequest="180" />
+
+                    <HorizontalStackLayout Spacing="14">
+                        <HorizontalStackLayout Spacing="6">
+                            <BoxView Color="{DynamicResource Success}" WidthRequest="10" HeightRequest="10" CornerRadius="3" VerticalOptions="Center" />
+                            <Label Text="Income" FontSize="12" TextColor="{DynamicResource TextMuted}" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout Spacing="6">
+                            <BoxView Color="{DynamicResource Accent}" WidthRequest="10" HeightRequest="10" CornerRadius="3" VerticalOptions="Center" />
+                            <Label Text="Personal spending" FontSize="12" TextColor="{DynamicResource TextMuted}" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout Spacing="6">
+                            <BoxView Color="{DynamicResource Warning}" WidthRequest="10" HeightRequest="10" CornerRadius="3" VerticalOptions="Center" />
+                            <Label Text="External" FontSize="12" TextColor="{DynamicResource TextMuted}" />
+                        </HorizontalStackLayout>
+                    </HorizontalStackLayout>
+
+                    <Label
+                        Text="{Binding TrendSummary}"
+                        FontSize="12"
+                        TextColor="{DynamicResource TextMuted}"
                         LineBreakMode="WordWrap" />
                 </VerticalStackLayout>
             </Border>

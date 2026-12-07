@@ -43,17 +43,70 @@ public partial class ReportsViewModel(
 
     public ObservableCollection<IncomeCategoryDisplay> IncomeCategories { get; } = [];
 
+    [ObservableProperty]
+    private IReadOnlyList<MonthTrend> trend = [];
+
+    [ObservableProperty]
+    private string trendSummary = string.Empty;
+
+    /// <summary>The report on screen, for the PDF export.</summary>
+    public FinanceReport? LastReport { get; private set; }
+
+    private bool _hasLoaded;
+
     [RelayCommand]
     public async Task LoadAsync()
     {
-        StartDate = new DateTime(
-            DateTime.Today.Year,
-            DateTime.Today.Month,
-            1);
-
-        EndDate = DateTime.Today;
+        // Keep a range the user picked when they come back to the tab.
+        if (!_hasLoaded)
+        {
+            SetRange("month");
+            _hasLoaded = true;
+        }
 
         await RefreshAsync();
+        await LoadTrendAsync();
+    }
+
+    [RelayCommand]
+    public async Task SetRangeAsync(string range)
+    {
+        SetRange(range);
+        await RefreshAsync();
+    }
+
+    private void SetRange(string range)
+    {
+        var today = DateTime.Today;
+        var monthStart = new DateTime(today.Year, today.Month, 1);
+
+        (StartDate, EndDate) = range switch
+        {
+            "last" => (monthStart.AddMonths(-1), monthStart.AddDays(-1)),
+            "3m" => (monthStart.AddMonths(-2), today),
+            "year" => (new DateTime(today.Year, 1, 1), today),
+            "12m" => (monthStart.AddMonths(-11), today),
+            _ => (monthStart, today)
+        };
+    }
+
+    private async Task LoadTrendAsync()
+    {
+        try
+        {
+            var trend = await reportService.GetMonthlyTrendAsync(DateTime.Today);
+            Trend = trend;
+
+            var full = trend.Take(trend.Count - 1).ToList(); // completed months
+            TrendSummary = full.Count == 0
+                ? string.Empty
+                : $"Average over {full.Count} full months: income {Money.Format((long)full.Average(m => m.Income))}, " +
+                  $"personal spending {Money.Format((long)full.Average(m => m.PersonalExpenses))}.";
+        }
+        catch (Exception ex)
+        {
+            TrendSummary = $"Unable to load the trend: {ex.Message}";
+        }
     }
 
     [RelayCommand]
@@ -77,6 +130,8 @@ public partial class ReportsViewModel(
             var report = await reportService.GetReportAsync(
                 StartDate,
                 EndDate);
+
+            LastReport = report;
 
             IncomeTotal = Money.Format(report.GenuineIncome);
             PersonalExpensesTotal = Money.Format(report.PersonalExpenses);

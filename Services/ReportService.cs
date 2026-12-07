@@ -165,6 +165,33 @@ public sealed class ReportService(
     }
 
     /// <summary>
+    /// Month-by-month totals for the <paramref name="months"/> months ending
+    /// with the one containing <paramref name="today"/> (oldest first). The
+    /// current month runs to today. Each month uses <see cref="GetReportAsync"/>
+    /// so the figures always match the report.
+    /// </summary>
+    public async Task<List<MonthTrend>> GetMonthlyTrendAsync(DateTime today, int months = 6)
+    {
+        var trend = new List<MonthTrend>(months);
+        var first = new DateTime(today.Year, today.Month, 1).AddMonths(-(months - 1));
+
+        for (var i = 0; i < months; i++)
+        {
+            var start = first.AddMonths(i);
+            var end = i == months - 1 ? today.Date : start.AddMonths(1).AddDays(-1);
+            var report = await GetReportAsync(start, end);
+
+            trend.Add(new MonthTrend(
+                start,
+                report.GenuineIncome,
+                report.PersonalExpenses,
+                report.ExternalExpenses));
+        }
+
+        return trend;
+    }
+
+    /// <summary>
     /// Budgeted expense categories with what was spent on them from the
     /// personal account in the month containing <paramref name="day"/>,
     /// up to and including that day. Externally funded spending does not
@@ -242,6 +269,15 @@ public sealed class ReportService(
             ? 0
             : amount * 100d / total;
     }
+}
+
+public sealed record MonthTrend(
+    DateTime Month,
+    long Income,
+    long PersonalExpenses,
+    long ExternalExpenses)
+{
+    public long Net => Income - PersonalExpenses;
 }
 
 public sealed record BudgetRow(
