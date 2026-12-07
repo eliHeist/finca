@@ -41,6 +41,7 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<DatabaseInitializer>();
         builder.Services.AddSingleton<DefaultDataSeeder>();
+        builder.Services.AddSingleton<AppLockService>();
         builder.Services.AddTransient<AccountService>();
         builder.Services.AddTransient<AccountsViewModel>();
         builder.Services.AddTransient<AccountsPage>();

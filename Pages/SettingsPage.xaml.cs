@@ -1,3 +1,4 @@
+using CommunityToolkit.Maui.Extensions;
 using FinanceTracker.Services;
 
 namespace FinanceTracker.Pages;
@@ -6,15 +7,145 @@ public partial class SettingsPage : ContentPage
 {
     private readonly BackupService _backupService;
     private readonly RestoreService _restoreService;
+    private readonly AppLockService _appLock;
 
     public SettingsPage(
         BackupService backupService,
-        RestoreService restoreService)
+        RestoreService restoreService,
+        AppLockService appLock)
     {
         InitializeComponent();
         _backupService = backupService;
         _restoreService = restoreService;
+        _appLock = appLock;
         UpdateThemeButtons();
+        UpdateAppLockStatus();
+    }
+
+    // ---------- App lock ----------
+
+    private void UpdateAppLockStatus()
+    {
+        AppLockStatus.Text = !_appLock.IsEnabled
+            ? "Off. Ask for a PIN when opening the app."
+            : _appLock.UseBiometrics && AppLockService.BiometricsSupported
+                ? "On: PIN or fingerprint"
+                : "On: PIN";
+    }
+
+    private async void OnAppLockTapped(object? sender, TappedEventArgs e)
+    {
+        try
+        {
+            if (!_appLock.IsEnabled)
+                await TurnOnAppLockAsync();
+            else
+                await ChangeAppLockAsync();
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("App lock", ex.Message, "OK");
+        }
+
+        UpdateAppLockStatus();
+    }
+
+    private async Task TurnOnAppLockAsync()
+    {
+        if (await AskNewPinAsync() is not string pin)
+            return;
+
+        await _appLock.SetPinAsync(pin);
+
+        if (AppLockService.BiometricsSupported)
+        {
+            _appLock.UseBiometrics = await DisplayAlertAsync(
+                "Fingerprint",
+                "Also unlock with your fingerprint or face? The PIN always works too.",
+                "Yes",
+                "No");
+        }
+
+        await DisplayAlertAsync(
+            "App lock on",
+            "Arupiya will ask for your PIN when it opens and after 30 seconds away. " +
+            "If you forget the PIN, the only way back in is clearing the app's data, which also erases your records, so keep a backup.",
+            "OK");
+    }
+
+    private async Task ChangeAppLockAsync()
+    {
+        var options = new List<PopupOption> { new("change", "Change PIN") };
+
+        if (AppLockService.BiometricsSupported)
+        {
+            options.Add(new PopupOption("biometrics", _appLock.UseBiometrics
+                ? "Stop using fingerprint"
+                : "Also use fingerprint"));
+        }
+
+        options.Add(new PopupOption("off", "Turn off app lock", IsDestructive: true));
+
+        var result = await this.ShowPopupAsync<string>(new OptionsPopup("App lock", options));
+
+        if (string.IsNullOrEmpty(result.Result))
+            return;
+
+        // Every change needs the current PIN.
+        var current = await DisplayPromptAsync(
+            "Current PIN", "Enter your current PIN:", keyboard: Keyboard.Numeric, maxLength: 8);
+
+        if (current is null)
+            return;
+
+        if (!await _appLock.VerifyPinAsync(current))
+        {
+            await DisplayAlertAsync("App lock", "Wrong PIN.", "OK");
+            return;
+        }
+
+        switch (result.Result)
+        {
+            case "change":
+                if (await AskNewPinAsync() is string pin)
+                    await _appLock.SetPinAsync(pin);
+                break;
+
+            case "biometrics":
+                _appLock.UseBiometrics = !_appLock.UseBiometrics;
+                break;
+
+            case "off":
+                _appLock.Disable();
+                break;
+        }
+    }
+
+    private async Task<string?> AskNewPinAsync()
+    {
+        var pin = await DisplayPromptAsync(
+            "Choose a PIN", "4 to 8 digits:", keyboard: Keyboard.Numeric, maxLength: 8);
+
+        if (pin is null)
+            return null;
+
+        if (!PinHasher.IsValidPin(pin))
+        {
+            await DisplayAlertAsync("App lock", "Use 4 to 8 digits.", "OK");
+            return null;
+        }
+
+        var again = await DisplayPromptAsync(
+            "Confirm PIN", "Enter the same PIN again:", keyboard: Keyboard.Numeric, maxLength: 8);
+
+        if (again != pin)
+        {
+            if (again is not null)
+                await DisplayAlertAsync("App lock", "The PINs did not match.", "OK");
+            return null;
+        }
+
+        return pin;
     }
 
     // ---------- Import ----------

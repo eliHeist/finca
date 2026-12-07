@@ -182,3 +182,29 @@ public class RecurringTests
         Assert.Empty(await recurring.GetDueAsync(DateTime.Today));
     }
 }
+
+public class PinTests
+{
+    [Fact]
+    public void Pin_hash_verifies_only_the_same_pin_and_is_salted()
+    {
+        var first = PinHasher.Hash("2580");
+        var second = PinHasher.Hash("2580");
+
+        Assert.NotEqual(first, second);
+        Assert.True(PinHasher.Verify("2580", first));
+        Assert.False(PinHasher.Verify("2581", first));
+        Assert.False(PinHasher.Verify("2580", "garbage"));
+        Assert.False(PinHasher.Verify("2580", null));
+        Assert.DoesNotContain("2580", first);
+    }
+
+    [Theory]
+    [InlineData("1234", true)]
+    [InlineData("12345678", true)]
+    [InlineData("123", false)]
+    [InlineData("123456789", false)]
+    [InlineData("12a4", false)]
+    public void Pin_must_be_4_to_8_digits(string pin, bool valid) =>
+        Assert.Equal(valid, PinHasher.IsValidPin(pin));
+}
