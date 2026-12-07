@@ -8,7 +8,8 @@ namespace FinanceTracker.ViewModels;
 public partial class HomeViewModel(
     ReportService reportService,
     DashboardService dashboardService,
-    RecurringService recurringService) : ObservableObject
+    RecurringService recurringService,
+    AllowanceService allowanceService) : ObservableObject
 {
     [ObservableProperty]
     private string totalFunds = "UGX 0";
@@ -43,6 +44,12 @@ public partial class HomeViewModel(
     [ObservableProperty]
     private bool hasBudgets;
 
+    [ObservableProperty]
+    private bool hasOwed;
+
+    [ObservableProperty]
+    private string owedText = string.Empty;
+
     [RelayCommand]
     public async Task LoadAsync()
     {
@@ -61,6 +68,7 @@ public partial class HomeViewModel(
             var recent = await dashboardService.GetRecentAsync();
             var due = await recurringService.GetDueAsync(today);
             var budgets = await reportService.GetBudgetsAsync(today);
+            var owed = await allowanceService.GetTotalOutstandingAsync();
 
             TotalFunds = Money.Format(report.TotalFunds);
             GenuineIncome = Money.Format(report.GenuineIncome);
@@ -82,6 +90,9 @@ public partial class HomeViewModel(
             foreach (var budget in budgets)
                 Budgets.Add(budget);
             HasBudgets = Budgets.Count > 0;
+
+            OwedText = Money.Format(owed);
+            HasOwed = owed > 0;
         }
         catch (Exception ex)
         {

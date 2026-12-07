@@ -148,6 +148,9 @@ public sealed record RecentTransaction(
 {
     public bool HasPaymentMethod => !string.IsNullOrEmpty(PaymentMethod);
 
+    // Owed by an organisation, not money yet (see AllowanceService).
+    public bool IsAllowance => Kind == nameof(TransactionKind.Allowance);
+
     // "Employer · Mobile Money": who paid and how, whichever are set.
     public string Details => string.Join(" · ",
         new[] { SourceName, PaymentMethod }.Where(s => !string.IsNullOrEmpty(s)));

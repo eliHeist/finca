@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="FinanceTracker.Pages.AllowancesPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:FinanceTracker.ViewModels"
+    xmlns:services="clr-namespace:FinanceTracker.Services"
+    x:DataType="vm:AllowancesViewModel"
+    Title="Allowances"
+    BackgroundColor="{DynamicResource PageBackground}"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False">
+
+    <Grid Padding="22,28"
+          RowDefinitions="Auto,Auto,*"
+          RowSpacing="18">
+
+        <!-- Header -->
+        <Grid ColumnDefinitions="48,*"
+              ColumnSpacing="14"
+              VerticalOptions="Center">
+
+            <Border WidthRequest="44"
+                    HeightRequest="44"
+                    Padding="10"
+                    BackgroundColor="{DynamicResource Surface}"
+                    Stroke="{DynamicResource Border}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 14"
+                    VerticalOptions="Start">
+
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnBackClicked" />
+                </Border.GestureRecognizers>
+
+                <Image Source="icons/chevron_left.png"
+                       Aspect="AspectFit"
+                       WidthRequest="22"
+                       HeightRequest="22" />
+            </Border>
+
+            <VerticalStackLayout Grid.Column="1" Spacing="5">
+                <Label Text="Allowances"
+                       FontSize="28"
+                       FontAttributes="Bold"
+                       TextColor="{DynamicResource TextPrimary}" />
+
+                <Label Text="What organisations owe you, and what they have paid."
+                       FontSize="13"
+                       TextColor="{DynamicResource TextMuted}" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <VerticalStackLayout Grid.Row="1" Spacing="6">
+            <Label Text="{Binding TotalText}"
+                   FontSize="15"
+                   FontAttributes="Bold"
+                   TextColor="{DynamicResource Accent}" />
+
+            <Label Text="{Binding ErrorMessage}"
+                   TextColor="{DynamicResource Error}"
+                   FontSize="13"
+                   LineBreakMode="WordWrap" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="2"
+                        ItemsSource="{Binding Summaries}"
+                        SelectionMode="None">
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="24"
+                                     Spacing="12"
+                                     VerticalOptions="Center"
+                                     HorizontalOptions="Center">
+
+                    <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                       Color="{DynamicResource Accent}" />
+
+                    <Image Source="icons/building.png"
+                           WidthRequest="40"
+                           HeightRequest="40"
+                           HorizontalOptions="Center" />
+
+                    <Label Text="No organisations yet"
+                           FontSize="17"
+                           FontAttributes="Bold"
+                           TextColor="{DynamicResource TextPrimary}"
+                           HorizontalTextAlignment="Center" />
+
+                    <Label Text="Add an employer under Settings › Funding sources, then set its daily rate here."
+                           FontSize="13"
+                           TextColor="{DynamicResource TextMuted}"
+                           HorizontalTextAlignment="Center"
+                           LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="services:AllowanceSummary">
+                    <Border Margin="0,0,0,12"
+                            Padding="16"
+                            BackgroundColor="{DynamicResource Surface}"
+                            Stroke="{DynamicResource Border}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16">
+
+                        <Grid ColumnDefinitions="*,Auto"
+                              RowDefinitions="Auto,Auto,Auto,Auto"
+                              RowSpacing="6">
+
+                            <Label Text="{Binding Name}"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="{DynamicResource TextPrimary}"
+                                   LineBreakMode="TailTruncation" />
+
+                            <Button Grid.Column="1"
+                                    Text="⋮"
+                                    Clicked="OnOptionsClicked"
+                                    CommandParameter="{Binding .}"
+                                    BackgroundColor="Transparent"
+                                    TextColor="{DynamicResource TextMuted}"
+                                    FontSize="22"
+                                    Padding="0"
+                                    WidthRequest="32"
+                                    HeightRequest="32"
+                                    MinimumWidthRequest="32"
+                                    MinimumHeightRequest="32" />
+
+                            <Label Grid.Row="1"
+                                   Grid.ColumnSpan="2"
+                                   FontSize="12"
+                                   TextColor="{DynamicResource TextMuted}">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="{Binding RateText}" />
+                                        <Span Text="  ·  " />
+                                        <Span Text="{Binding TotalsText}" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+
+                            <HorizontalStackLayout Grid.Row="2" Grid.ColumnSpan="2" Spacing="6">
+                                <Label Text="Outstanding"
+                                       FontSize="13"
+                                       TextColor="{DynamicResource TextMuted}"
+                                       VerticalOptions="Center" />
+                                <Label Text="{Binding OutstandingText}"
+                                       FontSize="18"
+                                       FontAttributes="Bold"
+                                       TextColor="{DynamicResource Warning}"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+
+                            <HorizontalStackLayout Grid.Row="3"
+                                                   Grid.ColumnSpan="2"
+                                                   Spacing="8"
+                                                   Margin="0,6,0,0">
+                                <Button Text="Add days"
+                                        Clicked="OnAddDaysClicked"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="{DynamicResource SurfaceAlt}"
+                                        TextColor="{DynamicResource TextPrimary}"
+                                        FontSize="13"
+                                        CornerRadius="12"
+                                        HeightRequest="38"
+                                        Padding="16,0" />
+
+                                <Button Text="Record payment"
+                                        Clicked="OnRecordPaymentClicked"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="{DynamicResource Accent}"
+                                        TextColor="White"
+                                        FontAttributes="Bold"
+                                        FontSize="13"
+                                        CornerRadius="12"
+                                        HeightRequest="38"
+                                        Padding="16,0" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

@@ -73,6 +73,11 @@ public partial class HomePage : ContentPage
             await _viewModel.SkipDueAsync(entry);
     }
 
+    private async void OnOwedTapped(object? sender, TappedEventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(AllowancesPage));
+    }
+
     private async void OnViewAllTransactionsClicked(object? sender, EventArgs e)
     {
         await Shell.Current.GoToAsync(nameof(TransactionsPage));

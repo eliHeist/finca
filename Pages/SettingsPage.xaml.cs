@@ -192,6 +192,11 @@ public partial class SettingsPage : ContentPage
         await Shell.Current.GoToAsync(nameof(PaymentMethodsPage));
     }
 
+    private async void OnAllowancesTapped(object? sender, TappedEventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(AllowancesPage));
+    }
+
     private async void OnRecurringTapped(object? sender, TappedEventArgs e)
     {
         await Shell.Current.GoToAsync(nameof(RecurringPage));

@@ -393,6 +393,40 @@
                 </VerticalStackLayout>
             </VerticalStackLayout>
 
+            <!-- Allowances owed -->
+            <Border Padding="16"
+                    IsVisible="{Binding HasOwed}"
+                    BackgroundColor="{DynamicResource WarningTint}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 16">
+
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Image Source="icons/building.png"
+                           WidthRequest="24"
+                           HeightRequest="24"
+                           VerticalOptions="Center" />
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label Text="Allowances owed to you"
+                               FontSize="13"
+                               TextColor="{DynamicResource TextMuted}" />
+                        <Label Text="{Binding OwedText}"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource TextPrimary}" />
+                    </VerticalStackLayout>
+
+                    <Image Grid.Column="2"
+                           Source="icons/chevron_right.png"
+                           WidthRequest="18"
+                           HeightRequest="18"
+                           VerticalOptions="Center" />
+                </Grid>
+
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnOwedTapped" />
+                </Border.GestureRecognizers>
+            </Border>
             <!-- Monthly budgets -->
             <VerticalStackLayout Spacing="12" IsVisible="{Binding HasBudgets}">
                 <VerticalStackLayout Spacing="4">
@@ -563,6 +597,12 @@
                                             <Setter Property="BackgroundColor"
                                                     Value="{DynamicResource WarningTint}" />
                                         </DataTrigger>
+                                        <DataTrigger TargetType="Border"
+                                                     Binding="{Binding IsAllowance}"
+                                                     Value="True">
+                                            <Setter Property="BackgroundColor"
+                                                    Value="{DynamicResource WarningTint}" />
+                                        </DataTrigger>
                                     </Border.Triggers>
                                 
                                     <Image Source="icons/income.png"
@@ -582,6 +622,12 @@
                                 
                                             <DataTrigger TargetType="Image"
                                                          Binding="{Binding IsExternallyFunded}"
+                                                         Value="True">
+                                                <Setter Property="Source"
+                                                        Value="icons/building.png" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Image"
+                                                         Binding="{Binding IsAllowance}"
                                                          Value="True">
                                                 <Setter Property="Source"
                                                         Value="icons/building.png" />
@@ -644,6 +690,12 @@
                                     
                                             <DataTrigger TargetType="Label"
                                                         Binding="{Binding IsExternallyFunded}"
+                                                        Value="True">
+                                                <Setter Property="TextColor"
+                                                        Value="{DynamicResource Warning}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label"
+                                                        Binding="{Binding IsAllowance}"
                                                         Value="True">
                                                 <Setter Property="TextColor"
                                                         Value="{DynamicResource Warning}" />

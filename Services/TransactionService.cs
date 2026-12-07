@@ -148,7 +148,8 @@ public sealed class TransactionService(
         Guid categoryId,
         string description,
         DateTime occurredAt,
-        Guid? paymentMethodId = null)
+        Guid? paymentMethodId = null,
+        Guid? organizationId = null)
     {
         ValidateAmount(amount);
         await ValidatePaymentMethodAsync(db, paymentMethodId);
@@ -176,6 +177,8 @@ public sealed class TransactionService(
             DestinationAccountId = personalAccount.Id,
             CategoryId = category.Id,
             PaymentMethodId = paymentMethodId,
+            // Set when an organisation pays an allowance it owed (settlement).
+            OrganizationId = organizationId,
             IsPosted = true
         };
 

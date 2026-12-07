@@ -76,6 +76,9 @@ public static class MauiProgram
         builder.Services.AddTransient<RecurringService>();
         builder.Services.AddTransient<RecurringViewModel>();
         builder.Services.AddTransient<RecurringPage>();
+        builder.Services.AddTransient<AllowanceService>();
+        builder.Services.AddTransient<AllowancesViewModel>();
+        builder.Services.AddTransient<AllowancesPage>();
         builder.Services.AddTransient<BackupService>();
         builder.Services.AddTransient<RestoreService>();
         builder.Services.AddTransient<SettingsPage>();

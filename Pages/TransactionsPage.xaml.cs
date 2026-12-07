@@ -34,7 +34,8 @@ public partial class TransactionsPage : ContentPage
         [
             new PopupOption("all", "All types"),
             new PopupOption("income", "Income"),
-            new PopupOption("expense", "Expenses")
+            new PopupOption("expense", "Expenses"),
+            new PopupOption("allowance", "Allowances owed")
         ]);
 
         if (choice is null)
@@ -44,6 +45,7 @@ public partial class TransactionsPage : ContentPage
         {
             "income" => TransactionKind.Income,
             "expense" => TransactionKind.Expense,
+            "allowance" => TransactionKind.Allowance,
             _ => null
         });
     }
@@ -79,11 +81,15 @@ public partial class TransactionsPage : ContentPage
         if (sender is not Button { CommandParameter: RecentTransaction item })
             return;
 
-        var choice = await ChooseAsync("Transaction options",
-        [
-            new PopupOption("duplicate", "Duplicate (enter again for today)"),
-            new PopupOption("delete", "Delete transaction", IsDestructive: true)
-        ]);
+        var options = new List<PopupOption>();
+
+        // Allowances owed are re-entered from the Allowances page.
+        if (item.Kind is nameof(TransactionKind.Income) or nameof(TransactionKind.Expense))
+            options.Add(new PopupOption("duplicate", "Duplicate (enter again for today)"));
+
+        options.Add(new PopupOption("delete", "Delete transaction", IsDestructive: true));
+
+        var choice = await ChooseAsync("Transaction options", options);
 
         switch (choice)
         {

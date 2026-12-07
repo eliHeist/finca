@@ -50,7 +50,7 @@ App id, title, display version and icon live in `AppIdentity.props` (imported by
 - Report date ranges are start-inclusive, end-exclusive (`endDate.Date.AddDays(1)`) on `OccurredAt`.
 - Categories, organizations, accounts and payment methods are deactivated (`IsActive`), never hard-deleted. New-entry forms show only active items; reports include inactive ones.
 - Transactions are corrected by delete + re-enter. Duplicate (Transactions page) opens the Income/Expense form with `?copyOf=<id>`, pre-filled from `TransactionService.GetTemplateAsync`, dated today. `UpdateExpenseAsync`/`UpdateIncomeAsync` exist in `TransactionService` but are not wired to any UI — don't add editing unless asked.
-- `TransactionKind` has Transfer/Allowance/Settlement/Adjustment, and `LedgerEntry`/`AllowancePolicy` tables exist, but none are used yet; only Income/Expense are supported.
+- Allowances (`AllowanceService`, Allowances page): `AllowancePolicy` holds an organisation's daily rate over a date range (a new rate ends the old one the day before). Days/amounts owed are posted `TransactionKind.Allowance` rows with `OrganizationId`: a claim, never in income/expense/account totals. A payment ("settlement") is a normal genuine Income to Personal with `OrganizationId` set. Outstanding = Allowance sum − non-offset Income sum per organisation. Transfer/Settlement/Adjustment kinds and `LedgerEntry` remain unused.
 
 **Payment methods, budgets, recurring:**
 - `PaymentMethod` (Cash, Mobile Money, Bank seeded once) is an optional label on a transaction (`PaymentMethodId`), not an account: it holds no balance. The forms remember the last one used (Preferences).

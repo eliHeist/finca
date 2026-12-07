@@ -77,6 +77,7 @@ public partial class TransactionsViewModel(
         {
             TransactionKind.Income => "Income",
             TransactionKind.Expense => "Expenses",
+            TransactionKind.Allowance => "Allowances owed",
             _ => "All types"
         };
         return LoadAsync();
