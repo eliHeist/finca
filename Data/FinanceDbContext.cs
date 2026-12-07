@@ -22,9 +22,32 @@ public sealed class FinanceDbContext(
     public DbSet<AllowancePolicy> AllowancePolicies =>
         Set<AllowancePolicy>();
 
+    // Project tables are also created by SchemaUpgrader step 2 for
+    // databases that existed before projects were added; keep in sync.
+    public DbSet<Project> Projects => Set<Project>();
+
+    public DbSet<ProjectGroup> ProjectGroups => Set<ProjectGroup>();
+
+    public DbSet<ProjectItem> ProjectItems => Set<ProjectItem>();
+
+    public DbSet<ProjectItemCharge> ProjectItemCharges =>
+        Set<ProjectItemCharge>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<ProjectGroup>()
+            .HasIndex(x => x.ProjectId);
+
+        modelBuilder.Entity<ProjectItem>()
+            .HasIndex(x => x.GroupId);
+
+        modelBuilder.Entity<ProjectItem>()
+            .HasIndex(x => x.ExpenseTransactionId);
+
+        modelBuilder.Entity<ProjectItemCharge>()
+            .HasIndex(x => x.ItemId);
 
         modelBuilder.Entity<Account>()
             .HasKey(x => x.Id);

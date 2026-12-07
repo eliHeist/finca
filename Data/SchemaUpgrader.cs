@@ -26,6 +26,53 @@ public static class SchemaUpgrader
         //    without changing any data. Existing accounts, sources and
         //    transactions on users' phones are left exactly as they are.
         (1, string.Empty),
+
+        // 2: Financial projects (projects > groups > items > charges).
+        //    Mirrors the EF SQLite mapping of Models/Project.cs.
+        (2, """
+            CREATE TABLE IF NOT EXISTS "Projects" (
+                "Id" TEXT NOT NULL CONSTRAINT "PK_Projects" PRIMARY KEY,
+                "Name" TEXT NOT NULL,
+                "CreatedAtUtc" TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS "ProjectGroups" (
+                "Id" TEXT NOT NULL CONSTRAINT "PK_ProjectGroups" PRIMARY KEY,
+                "ProjectId" TEXT NOT NULL,
+                "Name" TEXT NOT NULL,
+                "CreatedAtUtc" TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS "ProjectItems" (
+                "Id" TEXT NOT NULL CONSTRAINT "PK_ProjectItems" PRIMARY KEY,
+                "GroupId" TEXT NOT NULL,
+                "Name" TEXT NOT NULL,
+                "EstimatedAmount" INTEGER NOT NULL,
+                "ActualAmount" INTEGER NULL,
+                "PurchasedAt" TEXT NULL,
+                "ExpenseTransactionId" TEXT NULL,
+                "CreatedAtUtc" TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS "ProjectItemCharges" (
+                "Id" TEXT NOT NULL CONSTRAINT "PK_ProjectItemCharges" PRIMARY KEY,
+                "ItemId" TEXT NOT NULL,
+                "Name" TEXT NOT NULL,
+                "Amount" INTEGER NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS "IX_ProjectGroups_ProjectId"
+                ON "ProjectGroups" ("ProjectId");
+
+            CREATE INDEX IF NOT EXISTS "IX_ProjectItems_GroupId"
+                ON "ProjectItems" ("GroupId");
+
+            CREATE INDEX IF NOT EXISTS "IX_ProjectItems_ExpenseTransactionId"
+                ON "ProjectItems" ("ExpenseTransactionId");
+
+            CREATE INDEX IF NOT EXISTS "IX_ProjectItemCharges_ItemId"
+                ON "ProjectItemCharges" ("ItemId");
+            """),
     ];
 
     public static int LatestVersion => Steps[^1].Version;

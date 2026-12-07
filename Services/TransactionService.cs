@@ -21,6 +21,37 @@ public sealed class TransactionService(
         await using var dbTransaction =
             await db.Database.BeginTransactionAsync();
 
+        var expense = await AddExpenseAsync(
+            db,
+            amount,
+            categoryId,
+            description,
+            occurredAt,
+            externallyFunded,
+            externalSourceId);
+
+        await db.SaveChangesAsync();
+        await dbTransaction.CommitAsync();
+
+        return expense.Id;
+    }
+
+    /// <summary>
+    /// Validates and stages an expense (and, when externally funded, its
+    /// linked funding offset) on <paramref name="db"/> without saving, so
+    /// callers can commit it together with their own changes.
+    /// </summary>
+    internal static async Task<FinanceTransaction> AddExpenseAsync(
+        FinanceDbContext db,
+        long amount,
+        Guid categoryId,
+        string description,
+        DateTime occurredAt,
+        bool externallyFunded,
+        Guid? externalSourceId)
+    {
+        ValidateAmount(amount);
+
         var category = await db.Categories
             .FirstOrDefaultAsync(c =>
                 c.Id == categoryId &&
@@ -85,10 +116,7 @@ public sealed class TransactionService(
             db.Transactions.Add(offset);
         }
 
-        await db.SaveChangesAsync();
-        await dbTransaction.CommitAsync();
-
-        return expense.Id;
+        return expense;
     }
 
     public async Task<Guid> RecordIncomeAsync(
@@ -291,9 +319,13 @@ public sealed class TransactionService(
             if (offset is not null)
                 db.Transactions.Remove(offset);
         }
-    
+
         db.Transactions.Remove(transaction);
-    
+
+        // A project purchase no longer has an expense behind it.
+        await ProjectService.ResetPurchasesForExpenseAsync(
+            db, transaction.Id);
+
         await db.SaveChangesAsync();
         await dbTransaction.CommitAsync();
     }

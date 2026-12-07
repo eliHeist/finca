@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="FinanceTracker.Pages.ProjectDetailPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:FinanceTracker.ViewModels"
+    x:DataType="vm:ProjectDetailViewModel"
+    Title="Project"
+    BackgroundColor="{StaticResource PageBackground}"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False">
+
+    <CollectionView
+        Margin="22,0"
+        ItemsSource="{Binding Groups}"
+        IsGrouped="True"
+        SelectionMode="None">
+
+        <!-- Page header and totals -->
+        <CollectionView.Header>
+            <VerticalStackLayout Padding="0,28,0,8" Spacing="18">
+
+                <Grid ColumnDefinitions="48,*"
+                      ColumnSpacing="14">
+
+                    <Border WidthRequest="44"
+                            HeightRequest="44"
+                            Padding="10"
+                            BackgroundColor="{StaticResource Surface}"
+                            Stroke="{StaticResource Border}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 14"
+                            VerticalOptions="Start">
+
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnBackClicked" />
+                        </Border.GestureRecognizers>
+
+                        <Image Source="icons/chevron_left.png"
+                               Aspect="AspectFit"
+                               WidthRequest="22"
+                               HeightRequest="22" />
+                    </Border>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="5">
+                        <Label Text="{Binding ProjectName}"
+                               FontSize="26"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource TextPrimary}"
+                               LineBreakMode="WordWrap" />
+
+                        <Label Text="Groups of items you plan to buy."
+                               FontSize="13"
+                               TextColor="{StaticResource TextMuted}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Border Padding="18"
+                        BackgroundColor="{StaticResource Surface}"
+                        Stroke="{StaticResource Border}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 18">
+
+                    <Grid ColumnDefinitions="*,*,*"
+                          RowDefinitions="Auto,Auto,Auto"
+                          ColumnSpacing="10"
+                          RowSpacing="4">
+
+                        <Label Text="Estimated"
+                               FontSize="12"
+                               TextColor="{StaticResource TextMuted}" />
+                        <Label Grid.Row="1"
+                               Text="{Binding EstimatedTotal}"
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource TextPrimary}" />
+
+                        <Label Grid.Column="1"
+                               Text="Spent"
+                               FontSize="12"
+                               TextColor="{StaticResource TextMuted}" />
+                        <Label Grid.Column="1"
+                               Grid.Row="1"
+                               Text="{Binding SpentTotal}"
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Accent}" />
+
+                        <Label Grid.Column="2"
+                               Text="Still to buy"
+                               FontSize="12"
+                               TextColor="{StaticResource TextMuted}" />
+                        <Label Grid.Column="2"
+                               Grid.Row="1"
+                               Text="{Binding RemainingTotal}"
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource TextPrimary}" />
+
+                        <Label Grid.Row="2"
+                               Grid.ColumnSpan="3"
+                               Margin="0,8,0,0"
+                               Text="{Binding DifferenceText}"
+                               FontSize="12"
+                               TextColor="{StaticResource TextMuted}" />
+                    </Grid>
+                </Border>
+
+                <Button
+                    Text="+  Add group"
+                    Clicked="OnAddGroupClicked"
+                    BackgroundColor="{StaticResource Accent}"
+                    TextColor="White"
+                    FontSize="15"
+                    FontAttributes="Bold"
+                    CornerRadius="14"
+                    HeightRequest="50" />
+
+                <Label
+                    Text="{Binding ErrorMessage}"
+                    TextColor="{StaticResource Error}"
+                    FontSize="13"
+                    LineBreakMode="WordWrap" />
+            </VerticalStackLayout>
+        </CollectionView.Header>
+
+        <CollectionView.EmptyView>
+            <Label
+                Padding="24"
+                Text="Add a group such as 'Sleep and sanitation', then add the items in it."
+                FontSize="13"
+                TextColor="{StaticResource TextMuted}"
+                HorizontalTextAlignment="Center"
+                LineBreakMode="WordWrap" />
+        </CollectionView.EmptyView>
+
+        <!-- Group header -->
+        <CollectionView.GroupHeaderTemplate>
+            <DataTemplate x:DataType="vm:GroupRow">
+                <Grid Padding="0,18,0,8"
+                      ColumnDefinitions="*,Auto,Auto"
+                      ColumnSpacing="6">
+
+                    <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                        <Label Text="{Binding Name}"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource TextPrimary}"
+                               LineBreakMode="WordWrap" />
+
+                        <Label Text="{Binding Summary}"
+                               FontSize="12"
+                               TextColor="{StaticResource TextMuted}" />
+                    </VerticalStackLayout>
+
+                    <Button Grid.Column="1"
+                            Text="+ Item"
+                            Clicked="OnAddItemClicked"
+                            CommandParameter="{Binding .}"
+                            BackgroundColor="{StaticResource Surface}"
+                            TextColor="{StaticResource Accent}"
+                            BorderColor="{StaticResource Border}"
+                            BorderWidth="1"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            CornerRadius="12"
+                            Padding="12,0"
+                            HeightRequest="38"
+                            VerticalOptions="Center" />
+
+                    <Button Grid.Column="2"
+                            Text="⋮"
+                            Clicked="OnGroupOptionsClicked"
+                            CommandParameter="{Binding .}"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource TextMuted}"
+                            FontSize="22"
+                            Padding="0"
+                            WidthRequest="32"
+                            HeightRequest="36"
+                            MinimumWidthRequest="32"
+                            MinimumHeightRequest="36"
+                            VerticalOptions="Center" />
+                </Grid>
+            </DataTemplate>
+        </CollectionView.GroupHeaderTemplate>
+
+        <!-- Empty group hint -->
+        <CollectionView.GroupFooterTemplate>
+            <DataTemplate x:DataType="vm:GroupRow">
+                <Label Text="No items yet. Tap '+ Item' to add one."
+                       IsVisible="{Binding IsEmpty}"
+                       Padding="0,0,0,8"
+                       FontSize="12"
+                       TextColor="{StaticResource TextMuted}" />
+            </DataTemplate>
+        </CollectionView.GroupFooterTemplate>
+
+        <!-- Item -->
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="vm:ItemRow">
+                <Border Margin="0,0,0,10"
+                        Padding="14"
+                        BackgroundColor="{StaticResource Surface}"
+                        Stroke="{StaticResource Border}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 14">
+
+                    <Grid ColumnDefinitions="*,Auto,Auto"
+                          RowDefinitions="Auto,Auto,Auto,Auto"
+                          ColumnSpacing="8"
+                          RowSpacing="4">
+
+                        <Label Text="{Binding Name}"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource TextPrimary}"
+                               LineBreakMode="WordWrap" />
+
+                        <Label Grid.Row="1"
+                               Text="{Binding EstimateText}"
+                               FontSize="12"
+                               TextColor="{StaticResource TextMuted}" />
+
+                        <!-- Status pill -->
+                        <Border Grid.Column="1"
+                                Padding="9,5"
+                                BackgroundColor="{StaticResource PageBackground}"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 8"
+                                VerticalOptions="Start">
+
+                            <Label Text="{Binding StatusText}"
+                                   FontSize="11"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource TextMuted}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label"
+                                                 Binding="{Binding IsBought}"
+                                                 Value="True">
+                                        <Setter Property="TextColor"
+                                                Value="{StaticResource Success}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border"
+                                             Binding="{Binding IsBought}"
+                                             Value="True">
+                                    <Setter Property="BackgroundColor"
+                                            Value="#2035D995" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                        </Border>
+
+                        <Button Grid.Column="2"
+                                Grid.RowSpan="2"
+                                Text="⋮"
+                                Clicked="OnItemOptionsClicked"
+                                CommandParameter="{Binding .}"
+                                BackgroundColor="Transparent"
+                                TextColor="{StaticResource TextMuted}"
+                                FontSize="22"
+                                Padding="0"
+                                WidthRequest="32"
+                                HeightRequest="36"
+                                MinimumWidthRequest="32"
+                                MinimumHeightRequest="36"
+                                VerticalOptions="Start" />
+
+                        <!-- Bought: actual cost breakdown -->
+                        <Label Grid.Row="2"
+                               Grid.ColumnSpan="3"
+                               IsVisible="{Binding IsBought}"
+                               Text="{Binding BreakdownText}"
+                               FontSize="12"
+                               TextColor="{StaticResource TextMuted}"
+                               LineBreakMode="WordWrap" />
+
+                        <Grid Grid.Row="3"
+                              Grid.ColumnSpan="3"
+                              ColumnDefinitions="*,Auto"
+                              IsVisible="{Binding IsBought}">
+
+                            <Label Text="{Binding DifferenceText}"
+                                   FontSize="12"
+                                   TextColor="{StaticResource Success}"
+                                   VerticalOptions="Center">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label"
+                                                 Binding="{Binding IsOverEstimate}"
+                                                 Value="True">
+                                        <Setter Property="TextColor"
+                                                Value="{StaticResource Error}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+
+                            <Label Grid.Column="1"
+                                   Text="{Binding SpentText}"
+                                   FontSize="15"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource TextPrimary}" />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+
+        <CollectionView.Footer>
+            <BoxView HeightRequest="28" Color="Transparent" />
+        </CollectionView.Footer>
+    </CollectionView>
+</ContentPage>

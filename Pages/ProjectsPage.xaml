@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="FinanceTracker.Pages.ProjectsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:FinanceTracker.ViewModels"
+    x:DataType="vm:ProjectsViewModel"
+    Title="Projects"
+    BackgroundColor="{StaticResource PageBackground}"
+    Shell.NavBarIsVisible="False">
+
+    <Grid
+        Padding="22,28"
+        RowDefinitions="Auto,Auto,*"
+        RowSpacing="18">
+
+        <!-- Header -->
+        <VerticalStackLayout Spacing="16">
+
+            <VerticalStackLayout Spacing="5">
+                <Label Text="Projects"
+                       FontSize="28"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource TextPrimary}" />
+
+                <Label Text="Plan what you need to buy and track what it really cost."
+                       FontSize="13"
+                       TextColor="{StaticResource TextMuted}" />
+            </VerticalStackLayout>
+
+            <Button
+                Text="+  New project"
+                Clicked="OnAddClicked"
+                BackgroundColor="{StaticResource Accent}"
+                TextColor="White"
+                FontSize="15"
+                FontAttributes="Bold"
+                CornerRadius="14"
+                HeightRequest="50" />
+        </VerticalStackLayout>
+
+        <!-- Error message -->
+        <Label
+            Grid.Row="1"
+            Text="{Binding ErrorMessage}"
+            TextColor="{StaticResource Error}"
+            FontSize="13"
+            LineBreakMode="WordWrap" />
+
+        <!-- Projects -->
+        <CollectionView
+            Grid.Row="2"
+            ItemsSource="{Binding Projects}"
+            SelectionMode="None">
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout
+                    Padding="24"
+                    Spacing="12"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Center">
+
+                    <ActivityIndicator
+                        IsRunning="{Binding IsBusy}"
+                        Color="{StaticResource Accent}" />
+
+                    <Border
+                        WidthRequest="64"
+                        HeightRequest="64"
+                        BackgroundColor="{StaticResource Surface}"
+                        Stroke="{StaticResource Border}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 20"
+                        HorizontalOptions="Center">
+
+                        <Image
+                            Source="icons/project.png"
+                            WidthRequest="30"
+                            HeightRequest="30"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+                    </Border>
+
+                    <Label
+                        Text="No projects yet"
+                        FontSize="17"
+                        FontAttributes="Bold"
+                        TextColor="{StaticResource TextPrimary}"
+                        HorizontalTextAlignment="Center" />
+
+                    <Label
+                        Text="Create a project such as 'Living alone', then add groups and the items you plan to buy."
+                        FontSize="13"
+                        TextColor="{StaticResource TextMuted}"
+                        HorizontalTextAlignment="Center"
+                        LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:ProjectRow">
+                    <Border
+                        Margin="0,0,0,12"
+                        Padding="16"
+                        BackgroundColor="{StaticResource Surface}"
+                        Stroke="{StaticResource Border}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16">
+
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Tapped="OnProjectTapped"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+
+                        <Grid
+                            ColumnDefinitions="*,Auto"
+                            RowDefinitions="Auto,Auto,Auto,Auto"
+                            ColumnSpacing="12"
+                            RowSpacing="6">
+
+                            <Label
+                                Text="{Binding Name}"
+                                FontSize="17"
+                                FontAttributes="Bold"
+                                TextColor="{StaticResource TextPrimary}"
+                                LineBreakMode="WordWrap" />
+
+                            <Button
+                                Grid.Column="1"
+                                Grid.RowSpan="2"
+                                Text="⋮"
+                                Clicked="OnOptionsClicked"
+                                CommandParameter="{Binding .}"
+                                BackgroundColor="Transparent"
+                                TextColor="{StaticResource TextMuted}"
+                                FontSize="22"
+                                Padding="0"
+                                WidthRequest="32"
+                                HeightRequest="36"
+                                MinimumWidthRequest="32"
+                                MinimumHeightRequest="36"
+                                CornerRadius="16"
+                                VerticalOptions="Start" />
+
+                            <Label
+                                Grid.Row="1"
+                                Text="{Binding ProgressText}"
+                                FontSize="12"
+                                TextColor="{StaticResource TextMuted}" />
+
+                            <ProgressBar
+                                Grid.Row="2"
+                                Grid.ColumnSpan="2"
+                                Progress="{Binding Progress}"
+                                ProgressColor="{StaticResource Accent}" />
+
+                            <Grid
+                                Grid.Row="3"
+                                Grid.ColumnSpan="2"
+                                ColumnDefinitions="*,*">
+
+                                <Label
+                                    Text="{Binding EstimatedText}"
+                                    FontSize="13"
+                                    TextColor="{StaticResource TextMuted}" />
+
+                                <Label
+                                    Grid.Column="1"
+                                    Text="{Binding SpentText}"
+                                    FontSize="13"
+                                    FontAttributes="Bold"
+                                    TextColor="{StaticResource TextPrimary}"
+                                    HorizontalTextAlignment="End" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </Grid>
+</ContentPage>

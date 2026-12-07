@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="FinanceTracker.Pages.PurchaseItemPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:FinanceTracker.ViewModels"
+    xmlns:models="clr-namespace:FinanceTracker.Models"
+    x:DataType="vm:PurchaseItemViewModel"
+    Title="Mark as bought"
+    BackgroundColor="{StaticResource PageBackground}"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="22,28" Spacing="24">
+
+            <!-- Header -->
+            <Grid ColumnDefinitions="Auto,*"
+                  ColumnSpacing="14">
+
+                <Border WidthRequest="52"
+                        HeightRequest="52"
+                        BackgroundColor="#2DF2390A"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 16"
+                        VerticalOptions="Center">
+
+                    <Image Source="icons/project.png"
+                           WidthRequest="26"
+                           HeightRequest="26"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+
+                <VerticalStackLayout Grid.Column="1"
+                                     Spacing="4"
+                                     VerticalOptions="Center">
+
+                    <Label Text="{Binding ItemName, StringFormat='Bought {0}'}"
+                           FontSize="24"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource TextPrimary}"
+                           LineBreakMode="WordWrap" />
+
+                    <Label Text="{Binding Context}"
+                           FontSize="13"
+                           TextColor="{StaticResource TextMuted}" />
+
+                    <Label Text="{Binding EstimateText}"
+                           FontSize="13"
+                           TextColor="{StaticResource TextMuted}" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Price -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Item price"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource TextPrimary}" />
+
+                <Border BackgroundColor="{StaticResource Surface}"
+                        Stroke="{StaticResource Border}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 14"
+                        Padding="16,10">
+
+                    <Grid ColumnDefinitions="Auto,*"
+                          ColumnSpacing="12">
+
+                        <Label Text="UGX"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Accent}"
+                               VerticalOptions="Center" />
+
+                        <Entry Grid.Column="1"
+                               Text="{Binding Price}"
+                               Placeholder="0"
+                               PlaceholderColor="{StaticResource TextMuted}"
+                               TextColor="{StaticResource TextPrimary}"
+                               Keyboard="Numeric"
+                               FontSize="22"
+                               FontAttributes="Bold"
+                               BackgroundColor="Transparent"
+                               ClearButtonVisibility="WhileEditing" />
+                    </Grid>
+                </Border>
+
+                <Label Text="What you paid for the item itself."
+                       FontSize="12"
+                       TextColor="{StaticResource TextMuted}" />
+            </VerticalStackLayout>
+
+            <!-- Other charges -->
+            <VerticalStackLayout Spacing="10">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Other charges"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource TextPrimary}"
+                           VerticalOptions="Center" />
+
+                    <Button Grid.Column="1"
+                            Text="+ Add charge"
+                            Command="{Binding AddChargeCommand}"
+                            BackgroundColor="{StaticResource Surface}"
+                            TextColor="{StaticResource Accent}"
+                            BorderColor="{StaticResource Border}"
+                            BorderWidth="1"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            CornerRadius="12"
+                            Padding="12,0"
+                            HeightRequest="38" />
+                </Grid>
+
+                <VerticalStackLayout Spacing="8"
+                                     BindableLayout.ItemsSource="{Binding Charges}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ChargeEntry">
+                            <Border BackgroundColor="{StaticResource Surface}"
+                                    Stroke="{StaticResource Border}"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 14"
+                                    Padding="12,4">
+
+                                <Grid ColumnDefinitions="*,120,Auto"
+                                      ColumnSpacing="8">
+
+                                    <Entry Text="{Binding Name}"
+                                           Placeholder="e.g. Transport"
+                                           PlaceholderColor="{StaticResource TextMuted}"
+                                           TextColor="{StaticResource TextPrimary}"
+                                           BackgroundColor="Transparent" />
+
+                                    <Entry Grid.Column="1"
+                                           Text="{Binding Amount}"
+                                           Placeholder="UGX 0"
+                                           PlaceholderColor="{StaticResource TextMuted}"
+                                           TextColor="{StaticResource TextPrimary}"
+                                           Keyboard="Numeric"
+                                           BackgroundColor="Transparent" />
+
+                                    <Button Grid.Column="2"
+                                            Text="✕"
+                                            Clicked="OnRemoveChargeClicked"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="Transparent"
+                                            TextColor="{StaticResource Error}"
+                                            FontSize="16"
+                                            Padding="0"
+                                            WidthRequest="32"
+                                            MinimumWidthRequest="32"
+                                            VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Label Text="Transport, delivery, fitting... each is added to the total."
+                       FontSize="12"
+                       TextColor="{StaticResource TextMuted}" />
+            </VerticalStackLayout>
+
+            <!-- Total -->
+            <Border Padding="16"
+                    BackgroundColor="{StaticResource Surface}"
+                    Stroke="{StaticResource Border}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16">
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Total recorded as one expense"
+                           FontSize="12"
+                           TextColor="{StaticResource TextMuted}" />
+
+                    <Label Text="{Binding TotalText}"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource TextPrimary}"
+                           LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Category -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Expense category"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource TextPrimary}" />
+
+                <Border BackgroundColor="{StaticResource Surface}"
+                        Stroke="{StaticResource Border}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 14"
+                        Padding="12,2">
+
+                    <Picker Title="Choose a category"
+                            TitleColor="{StaticResource TextMuted}"
+                            ItemsSource="{Binding Categories}"
+                            ItemDisplayBinding="{Binding Name, x:DataType=models:Category}"
+                            SelectedItem="{Binding SelectedCategory}"
+                            TextColor="{StaticResource TextPrimary}"
+                            BackgroundColor="Transparent" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Date -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Date bought"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource TextPrimary}" />
+
+                <Border BackgroundColor="{StaticResource Surface}"
+                        Stroke="{StaticResource Border}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 14"
+                        Padding="12,2">
+
+                    <DatePicker Date="{Binding OccurredAt}"
+                                TextColor="{StaticResource TextPrimary}"
+                                BackgroundColor="Transparent"
+                                Format="dd MMM yyyy" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- External funding -->
+            <Border Padding="16"
+                    BackgroundColor="{StaticResource Surface}"
+                    Stroke="{StaticResource Border}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16">
+
+                <VerticalStackLayout Spacing="16">
+
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="12">
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Externally funded"
+                                   FontSize="15"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource TextPrimary}" />
+
+                            <Label Text="Was this purchase covered by an employer or another source?"
+                                   FontSize="12"
+                                   TextColor="{StaticResource TextMuted}"
+                                   LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+
+                        <Switch Grid.Column="1"
+                                IsToggled="{Binding IsExternallyFunded}"
+                                OnColor="{StaticResource Accent}"
+                                VerticalOptions="Center" />
+                    </Grid>
+
+                    <Border IsVisible="{Binding IsExternallyFunded}"
+                            BackgroundColor="{StaticResource PageBackground}"
+                            Stroke="{StaticResource Border}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="12,2">
+
+                        <Picker Title="Choose a source"
+                                TitleColor="{StaticResource TextMuted}"
+                                ItemsSource="{Binding Sources}"
+                                ItemDisplayBinding="{Binding Name, x:DataType=models:Organization}"
+                                SelectedItem="{Binding SelectedSource}"
+                                TextColor="{StaticResource TextPrimary}"
+                                BackgroundColor="Transparent" />
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Status -->
+            <Label Text="{Binding StatusMessage}"
+                   TextColor="{StaticResource Error}"
+                   FontSize="13"
+                   LineBreakMode="WordWrap" />
+
+            <!-- Actions -->
+            <Grid ColumnDefinitions="*,*"
+                  ColumnSpacing="12">
+
+                <Button Text="Cancel"
+                        Clicked="OnCancelClicked"
+                        BackgroundColor="{StaticResource Surface}"
+                        TextColor="{StaticResource TextPrimary}"
+                        BorderColor="{StaticResource Border}"
+                        BorderWidth="1"
+                        FontSize="15"
+                        FontAttributes="Bold"
+                        CornerRadius="16"
+                        HeightRequest="54" />
+
+                <Button Grid.Column="1"
+                        Text="Save purchase"
+                        Command="{Binding SaveCommand}"
+                        BackgroundColor="{StaticResource Accent}"
+                        TextColor="White"
+                        FontSize="15"
+                        FontAttributes="Bold"
+                        CornerRadius="16"
+                        HeightRequest="54" />
+            </Grid>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Color="{StaticResource Accent}"
+                               HorizontalOptions="Center" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

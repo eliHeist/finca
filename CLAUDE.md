@@ -35,7 +35,7 @@ App id, title, display version and icon live in `AppIdentity.props` (imported by
 
 **Schema changes:** there are no EF migrations — the schema comes from `EnsureCreated`, which does nothing on an existing database. Any model change that alters tables/columns (or needs a data fix) must also get a new numbered raw-SQL step appended to `Data/SchemaUpgrader.cs`. `DatabaseInitializer` stamps a new DB with the latest version and runs pending steps on an existing DB, tracking progress in SQLite `PRAGMA user_version`. Never edit or reorder a shipped step.
 
-**Navigation:** `AppShell.xaml` has a 3-tab `TabBar` (Home, Reports, Settings). Other pages (Income, Expense, Transactions, Accounts, Organizations, Categories) are pushed routes registered in `AppShell.xaml.cs` and reached via `Shell.Current.GoToAsync(nameof(XPage))`; Settings links to the management pages. Pages reload data in `OnAppearing`.
+**Navigation:** `AppShell.xaml` has a 4-tab `TabBar` (Home, Projects, Reports, Settings). Other pages (Income, Expense, Transactions, Accounts, Organizations, Categories, ProjectDetail, PurchaseItem) are pushed routes registered in `AppShell.xaml.cs` and reached via `Shell.Current.GoToAsync(nameof(XPage))`; Settings links to the management pages. Pages reload data in `OnAppearing`.
 
 **Domain model (the non-obvious part):**
 - Exactly two accounts: `AccountType.Personal` and `AccountType.External`. Services look them up by type + `IsActive`, not by id.
@@ -45,5 +45,7 @@ App id, title, display version and icon live in `AppIdentity.props` (imported by
 - Categories, organizations and accounts are deactivated (`IsActive`), never hard-deleted. New-entry forms show only active items; reports include inactive ones.
 - Transactions are corrected by delete + re-enter. `UpdateExpenseAsync`/`UpdateIncomeAsync` exist in `TransactionService` but are not wired to any UI — don't add editing unless asked.
 - `TransactionKind` has Transfer/Allowance/Settlement/Adjustment, and `LedgerEntry`/`AllowancePolicy` tables exist, but none are used yet; only Income/Expense are supported.
+
+**Projects (shopping plans):** `Project` > `ProjectGroup` > `ProjectItem` (estimate) > `ProjectItemCharge` (named extra costs, added when bought), all in `Models/Project.cs`, managed by `ProjectService`. Buying an item records ONE normal Expense (price + all charges) through `TransactionService.AddExpenseAsync` in the same DB transaction, stored on `ProjectItem.ExpenseTransactionId`. `TransactionService.DeleteTransactionAsync` calls `ProjectService.ResetPurchasesForExpenseAsync`, so deleting that expense anywhere (or Undo purchase) marks the item not bought. Deleting projects/groups/items removes planning data only; recorded expenses stay.
 
 **UI conventions:** colors and styles are resources in `Resources/Styles/Colors.xaml` and `Styles.xaml` (e.g. `PageBackground`, `Surface`, `Accent`, `TextPrimary`, `Error`, `ErrorBg`). Icons are SVGs under `Resources/Images/icons/` referenced as `icons/<name>.png`. Reusable action sheets use `Pages/OptionsPopup` (CommunityToolkit `Popup<string>` returning the chosen option key). Money is displayed as `UGX {amount:N0}` with invariant culture.
