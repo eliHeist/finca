@@ -1,15 +1,22 @@
 <Project>
     <PropertyGroup>
-        <!-- Change these values on your Beta branch -->
+        <!--
+            Production identity. Beta builds override these on the command
+            line (see README): -p:ApplicationId=com.dakdot.financetracker.beta
+            "-p:ApplicationTitle=Arupiya Beta"
+        -->
         <ApplicationId>com.dakdot.financetracker</ApplicationId>
         <ApplicationTitle>Arupiya</ApplicationTitle>
 
-        <ApplicationDisplayVersion>1.12</ApplicationDisplayVersion>
-		<ApplicationVersion>1</ApplicationVersion>
+        <ApplicationDisplayVersion>1.13</ApplicationDisplayVersion>
+		<ApplicationVersion>2</ApplicationVersion>
+
+        <!-- Any *.beta application id is a beta build (gets the beta icon). -->
+        <IsBetaBuild>$(ApplicationId.EndsWith('.beta'))</IsBetaBuild>
     </PropertyGroup>
 
     <ItemGroup>
-        <!-- Optional: Point to a distinct beta icon if you have one -->
-        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#1E2C40" />
+        <MauiIcon Condition="'$(IsBetaBuild)' != 'true'" Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#1E2C40" />
+        <MauiIcon Condition="'$(IsBetaBuild)' == 'true'" Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconbetafg.svg" Color="#1E2C40" />
     </ItemGroup>
 </Project>

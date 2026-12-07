@@ -265,6 +265,83 @@
 
             </VerticalStackLayout>
 
+            <!-- Backup section -->
+            <VerticalStackLayout Spacing="12">
+
+                <Label
+                    Text="BACKUP"
+                    FontSize="12"
+                    FontAttributes="Bold"
+                    TextColor="{DynamicResource TextMuted}" />
+
+                <Border
+                    Padding="16"
+                    BackgroundColor="{DynamicResource Surface}"
+                    Stroke="{DynamicResource Border}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16">
+
+                    <VerticalStackLayout Spacing="12">
+
+                        <Label
+                            Text="Export a copy of all your data, then save or send it from the share menu."
+                            FontSize="12"
+                            TextColor="{DynamicResource TextMuted}"
+                            LineBreakMode="WordWrap" />
+
+                        <Button
+                            x:Name="ExportSqliteButton"
+                            Text="Database file (.db)"
+                            Clicked="OnExportSqliteClicked"
+                            BackgroundColor="{DynamicResource Accent}"
+                            TextColor="White"
+                            FontSize="14"
+                            FontAttributes="Bold"
+                            CornerRadius="12"
+                            HeightRequest="46" />
+
+                        <Grid ColumnDefinitions="*,*"
+                              ColumnSpacing="10">
+
+                            <Button
+                                x:Name="ExportJsonButton"
+                                Text="JSON"
+                                Clicked="OnExportJsonClicked"
+                                BackgroundColor="{DynamicResource SurfaceAlt}"
+                                TextColor="{DynamicResource TextPrimary}"
+                                FontSize="14"
+                                FontAttributes="Bold"
+                                CornerRadius="12"
+                                HeightRequest="46" />
+
+                            <Button
+                                x:Name="ExportCsvButton"
+                                Grid.Column="1"
+                                Text="CSV (zip)"
+                                Clicked="OnExportCsvClicked"
+                                BackgroundColor="{DynamicResource SurfaceAlt}"
+                                TextColor="{DynamicResource TextPrimary}"
+                                FontSize="14"
+                                FontAttributes="Bold"
+                                CornerRadius="12"
+                                HeightRequest="46" />
+                        </Grid>
+
+                        <ActivityIndicator
+                            x:Name="BackupIndicator"
+                            IsVisible="False"
+                            IsRunning="False"
+                            Color="{DynamicResource Accent}" />
+
+                        <Label
+                            Text="The .db file is a complete backup. CSV opens in spreadsheets."
+                            FontSize="12"
+                            TextColor="{DynamicResource TextMuted}"
+                            LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
             <!-- About section -->
             <VerticalStackLayout Spacing="2">
 

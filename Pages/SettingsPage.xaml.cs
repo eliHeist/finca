@@ -4,10 +4,60 @@ namespace FinanceTracker.Pages;
 
 public partial class SettingsPage : ContentPage
 {
-    public SettingsPage()
+    private readonly BackupService _backupService;
+
+    public SettingsPage(BackupService backupService)
     {
         InitializeComponent();
+        _backupService = backupService;
         UpdateThemeButtons();
+    }
+
+    // ---------- Backup ----------
+
+    private void OnExportSqliteClicked(object? sender, EventArgs e) =>
+        _ = ExportAsync(_backupService.ExportSqliteAsync);
+
+    private void OnExportJsonClicked(object? sender, EventArgs e) =>
+        _ = ExportAsync(_backupService.ExportJsonAsync);
+
+    private void OnExportCsvClicked(object? sender, EventArgs e) =>
+        _ = ExportAsync(_backupService.ExportCsvAsync);
+
+    private async Task ExportAsync(Func<Task<BackupFile>> export)
+    {
+        SetBackupBusy(true);
+
+        try
+        {
+            var file = await export();
+
+            await Share.Default.RequestAsync(new ShareFileRequest
+            {
+                Title = "Save Arupiya backup",
+                File = new ShareFile(file.Path, file.ContentType)
+            });
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync(
+                "Backup failed",
+                $"The backup could not be created: {ex.Message}",
+                "OK");
+        }
+        finally
+        {
+            SetBackupBusy(false);
+        }
+    }
+
+    private void SetBackupBusy(bool busy)
+    {
+        ExportSqliteButton.IsEnabled = !busy;
+        ExportJsonButton.IsEnabled = !busy;
+        ExportCsvButton.IsEnabled = !busy;
+        BackupIndicator.IsVisible = busy;
+        BackupIndicator.IsRunning = busy;
     }
 
     private void OnThemeClicked(object? sender, EventArgs e)
