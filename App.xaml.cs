@@ -1,4 +1,5 @@
 ﻿using FinanceTracker.Data;
+using FinanceTracker.Services;
 
 namespace FinanceTracker;
 
@@ -20,26 +21,36 @@ public partial class App : Application
     protected override Window CreateWindow(
         IActivationState? activationState)
     {
-        var window = new Window(new ContentPage
+        ThemeService.Initialize(this);
+
+        var indicator = new ActivityIndicator
+        {
+            IsRunning = true,
+            HorizontalOptions = LayoutOptions.Center
+        };
+        indicator.SetDynamicResource(
+            ActivityIndicator.ColorProperty, "Accent");
+
+        var label = new Label
+        {
+            Text = "Preparing your finances...",
+            HorizontalOptions = LayoutOptions.Center
+        };
+        label.SetDynamicResource(Label.TextColorProperty, "TextMuted");
+
+        var loadingPage = new ContentPage
         {
             Content = new VerticalStackLayout
             {
                 VerticalOptions = LayoutOptions.Center,
-                Children =
-                {
-                    new ActivityIndicator
-                    {
-                        IsRunning = true,
-                        HorizontalOptions = LayoutOptions.Center
-                    },
-                    new Label
-                    {
-                        Text = "Preparing your finances...",
-                        HorizontalOptions = LayoutOptions.Center
-                    }
-                }
+                Spacing = 12,
+                Children = { indicator, label }
             }
-        });
+        };
+        loadingPage.SetDynamicResource(
+            VisualElement.BackgroundColorProperty, "PageBackground");
+
+        var window = new Window(loadingPage);
 
         InitializeDatabaseAsync(window);
 

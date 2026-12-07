@@ -19,7 +19,7 @@ public partial class OptionsPopup : Popup<string>
 
         var primaryColor = GetResourceColor("TextPrimary");
         var errorColor = GetResourceColor("Error");
-        var primaryColorBg = GetResourceColor("Secondary");
+        var primaryColorBg = GetResourceColor("SurfaceAlt");
         var errorColorBg = GetResourceColor("ErrorBg");
 
         foreach (var option in options)

@@ -4,7 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     Title="Reports"
-    BackgroundColor="{StaticResource PageBackground}"
+    BackgroundColor="{DynamicResource PageBackground}"
     Shell.NavBarIsVisible="False">
 
     <ScrollView>
@@ -16,19 +16,19 @@
                     Text="Reports"
                     FontSize="28"
                     FontAttributes="Bold"
-                    TextColor="{StaticResource TextPrimary}" />
+                    TextColor="{DynamicResource TextPrimary}" />
 
                 <Label
                     Text="Understand your income and spending."
                     FontSize="14"
-                    TextColor="{StaticResource TextMuted}" />
+                    TextColor="{DynamicResource TextMuted}" />
             </VerticalStackLayout>
 
             <!-- Report period -->
             <Border
                 Padding="18"
-                BackgroundColor="{StaticResource Surface}"
-                Stroke="{StaticResource Border}"
+                BackgroundColor="{DynamicResource Surface}"
+                Stroke="{DynamicResource Border}"
                 StrokeThickness="1"
                 StrokeShape="RoundRectangle 16">
 
@@ -38,7 +38,7 @@
                         Text="Report period"
                         FontSize="17"
                         FontAttributes="Bold"
-                        TextColor="{StaticResource TextPrimary}" />
+                        TextColor="{DynamicResource TextPrimary}" />
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
 
@@ -46,19 +46,19 @@
                             <Label
                                 Text="Start date"
                                 FontSize="13"
-                                TextColor="{StaticResource TextMuted}" />
+                                TextColor="{DynamicResource TextMuted}" />
 
                             <Border
                                 Padding="8,2"
-                                BackgroundColor="{StaticResource PageBackground}"
-                                Stroke="{StaticResource Border}"
+                                BackgroundColor="{DynamicResource PageBackground}"
+                                Stroke="{DynamicResource Border}"
                                 StrokeThickness="1"
                                 StrokeShape="RoundRectangle 12">
 
                                 <DatePicker
                                     Date="{Binding StartDate}"
                                     Format="dd MMM yyyy"
-                                    TextColor="{StaticResource TextPrimary}"
+                                    TextColor="{DynamicResource TextPrimary}"
                                     BackgroundColor="Transparent"
                                     FontSize="13" />
                             </Border>
@@ -71,19 +71,19 @@
                             <Label
                                 Text="End date"
                                 FontSize="13"
-                                TextColor="{StaticResource TextMuted}" />
+                                TextColor="{DynamicResource TextMuted}" />
 
                             <Border
                                 Padding="8,2"
-                                BackgroundColor="{StaticResource PageBackground}"
-                                Stroke="{StaticResource Border}"
+                                BackgroundColor="{DynamicResource PageBackground}"
+                                Stroke="{DynamicResource Border}"
                                 StrokeThickness="1"
                                 StrokeShape="RoundRectangle 12">
 
                                 <DatePicker
                                     Date="{Binding EndDate}"
                                     Format="dd MMM yyyy"
-                                    TextColor="{StaticResource TextPrimary}"
+                                    TextColor="{DynamicResource TextPrimary}"
                                     BackgroundColor="Transparent"
                                     FontSize="13" />
                             </Border>
@@ -93,7 +93,7 @@
                     <Button
                         Text="Calculate report"
                         Command="{Binding RefreshCommand}"
-                        BackgroundColor="{StaticResource Accent}"
+                        BackgroundColor="{DynamicResource Accent}"
                         TextColor="White"
                         FontSize="15"
                         FontAttributes="Bold"
@@ -103,12 +103,12 @@
                     <ActivityIndicator
                         IsRunning="{Binding IsBusy}"
                         IsVisible="{Binding IsBusy}"
-                        Color="{StaticResource Accent}"
+                        Color="{DynamicResource Accent}"
                         HorizontalOptions="Center" />
 
                     <Label
                         Text="{Binding ErrorMessage}"
-                        TextColor="{StaticResource Error}"
+                        TextColor="{DynamicResource Error}"
                         FontSize="13"
                         LineBreakMode="WordWrap" />
                 </VerticalStackLayout>
@@ -117,8 +117,8 @@
             <!-- Total funds summary -->
             <Border
                 Padding="20"
-                BackgroundColor="{StaticResource Surface}"
-                Stroke="{StaticResource Accent}"
+                BackgroundColor="{DynamicResource Surface}"
+                Stroke="{DynamicResource Accent}"
                 StrokeThickness="1"
                 StrokeShape="RoundRectangle 18">
 
@@ -129,52 +129,52 @@
                         FontSize="12"
                         FontAttributes="Bold"
                         CharacterSpacing="1.5"
-                        TextColor="{StaticResource TextMuted}" />
+                        TextColor="{DynamicResource TextMuted}" />
 
                     <Label
                         Text="{Binding TotalFunds}"
                         FontSize="30"
                         FontAttributes="Bold"
-                        TextColor="{StaticResource TextPrimary}"
+                        TextColor="{DynamicResource TextPrimary}"
                         LineBreakMode="WordWrap" />
 
                     <Label
                         Text="Genuine income plus expenses covered by external sources."
                         FontSize="13"
-                        TextColor="{StaticResource TextMuted}"
+                        TextColor="{DynamicResource TextMuted}"
                         LineBreakMode="WordWrap" />
 
                     <BoxView
                         HeightRequest="1"
-                        Color="{StaticResource Border}"
+                        Color="{DynamicResource Border}"
                         Margin="0,4" />
 
                     <Grid ColumnDefinitions="*,Auto">
                         <Label
                             Text="Genuine income"
                             FontSize="13"
-                            TextColor="{StaticResource TextMuted}" />
+                            TextColor="{DynamicResource TextMuted}" />
 
                         <Label
                             Grid.Column="1"
                             Text="{Binding IncomeTotal}"
                             FontSize="13"
                             FontAttributes="Bold"
-                            TextColor="{StaticResource Success}" />
+                            TextColor="{DynamicResource Success}" />
                     </Grid>
 
                     <Grid ColumnDefinitions="*,Auto">
                         <Label
                             Text="Externally covered"
                             FontSize="13"
-                            TextColor="{StaticResource TextMuted}" />
+                            TextColor="{DynamicResource TextMuted}" />
 
                         <Label
                             Grid.Column="1"
                             Text="{Binding ExternalExpensesTotal}"
                             FontSize="13"
                             FontAttributes="Bold"
-                            TextColor="{StaticResource Warning}" />
+                            TextColor="{DynamicResource Warning}" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>
@@ -185,18 +185,18 @@
                     Text="Income and spending"
                     FontSize="21"
                     FontAttributes="Bold"
-                    TextColor="{StaticResource TextPrimary}" />
+                    TextColor="{DynamicResource TextPrimary}" />
 
                 <Label
                     Text="Your financial breakdown for this period."
                     FontSize="13"
-                    TextColor="{StaticResource TextMuted}" />
+                    TextColor="{DynamicResource TextMuted}" />
             </VerticalStackLayout>
 
             <Border
                 Padding="18"
-                BackgroundColor="{StaticResource Surface}"
-                Stroke="{StaticResource Border}"
+                BackgroundColor="{DynamicResource Surface}"
+                Stroke="{DynamicResource Border}"
                 StrokeThickness="1"
                 StrokeShape="RoundRectangle 16">
 
@@ -209,7 +209,7 @@
                         <Border
                             WidthRequest="40"
                             HeightRequest="40"
-                            BackgroundColor="#2035D995"
+                            BackgroundColor="{DynamicResource SuccessTint}"
                             StrokeThickness="0"
                             StrokeShape="RoundRectangle 12"
                             VerticalOptions="Center">
@@ -230,12 +230,12 @@
                             <Label
                                 Text="Genuine income"
                                 FontSize="14"
-                                TextColor="{StaticResource TextPrimary}" />
+                                TextColor="{DynamicResource TextPrimary}" />
 
                             <Label
                                 Text="Money received"
                                 FontSize="12"
-                                TextColor="{StaticResource TextMuted}" />
+                                TextColor="{DynamicResource TextMuted}" />
                         </VerticalStackLayout>
 
                         <Label
@@ -243,13 +243,13 @@
                             Text="{Binding IncomeTotal}"
                             FontSize="14"
                             FontAttributes="Bold"
-                            TextColor="{StaticResource Success}"
+                            TextColor="{DynamicResource Success}"
                             VerticalOptions="Center" />
                     </Grid>
 
                     <BoxView
                         HeightRequest="1"
-                        Color="{StaticResource Border}" />
+                        Color="{DynamicResource Border}" />
 
                     <!-- Personal expenses -->
                     <Grid ColumnDefinitions="Auto,*,Auto"
@@ -258,7 +258,7 @@
                         <Border
                             WidthRequest="40"
                             HeightRequest="40"
-                            BackgroundColor="#2DF2390A"
+                            BackgroundColor="{DynamicResource AccentTint}"
                             StrokeThickness="0"
                             StrokeShape="RoundRectangle 12"
                             VerticalOptions="Center">
@@ -279,12 +279,12 @@
                             <Label
                                 Text="Personal expenses"
                                 FontSize="14"
-                                TextColor="{StaticResource TextPrimary}" />
+                                TextColor="{DynamicResource TextPrimary}" />
 
                             <Label
                                 Text="Paid from your own funds"
                                 FontSize="12"
-                                TextColor="{StaticResource TextMuted}" />
+                                TextColor="{DynamicResource TextMuted}" />
                         </VerticalStackLayout>
 
                         <Label
@@ -292,13 +292,13 @@
                             Text="{Binding PersonalExpensesTotal}"
                             FontSize="14"
                             FontAttributes="Bold"
-                            TextColor="{StaticResource Accent}"
+                            TextColor="{DynamicResource Accent}"
                             VerticalOptions="Center" />
                     </Grid>
 
                     <BoxView
                         HeightRequest="1"
-                        Color="{StaticResource Border}" />
+                        Color="{DynamicResource Border}" />
 
                     <!-- External expenses -->
                     <Grid ColumnDefinitions="Auto,*,Auto"
@@ -307,7 +307,7 @@
                         <Border
                             WidthRequest="40"
                             HeightRequest="40"
-                            BackgroundColor="#2DF5B942"
+                            BackgroundColor="{DynamicResource WarningTint}"
                             StrokeThickness="0"
                             StrokeShape="RoundRectangle 12"
                             VerticalOptions="Center">
@@ -328,12 +328,12 @@
                             <Label
                                 Text="External expenses"
                                 FontSize="14"
-                                TextColor="{StaticResource TextPrimary}" />
+                                TextColor="{DynamicResource TextPrimary}" />
 
                             <Label
                                 Text="Covered by another source"
                                 FontSize="12"
-                                TextColor="{StaticResource TextMuted}" />
+                                TextColor="{DynamicResource TextMuted}" />
                         </VerticalStackLayout>
 
                         <Label
@@ -341,13 +341,13 @@
                             Text="{Binding ExternalExpensesTotal}"
                             FontSize="14"
                             FontAttributes="Bold"
-                            TextColor="{StaticResource Warning}"
+                            TextColor="{DynamicResource Warning}"
                             VerticalOptions="Center" />
                     </Grid>
 
                     <BoxView
                         HeightRequest="1"
-                        Color="{StaticResource Border}" />
+                        Color="{DynamicResource Border}" />
 
                     <!-- Personal net -->
                     <VerticalStackLayout Spacing="8">
@@ -356,18 +356,18 @@
                             Text="Personal net"
                             FontSize="14"
                             FontAttributes="Bold"
-                            TextColor="{StaticResource TextPrimary}" />
+                            TextColor="{DynamicResource TextPrimary}" />
 
                         <Label
                             Text="{Binding PersonalNetTotal}"
                             FontSize="24"
                             FontAttributes="Bold"
-                            TextColor="{StaticResource TextPrimary}" />
+                            TextColor="{DynamicResource TextPrimary}" />
 
                         <Label
                             Text="Genuine income minus personal expenses."
                             FontSize="12"
-                            TextColor="{StaticResource TextMuted}" />
+                            TextColor="{DynamicResource TextMuted}" />
                     </VerticalStackLayout>
 
                 </VerticalStackLayout>
@@ -379,18 +379,18 @@
                     Text="Expenses by category"
                     FontSize="21"
                     FontAttributes="Bold"
-                    TextColor="{StaticResource TextPrimary}" />
+                    TextColor="{DynamicResource TextPrimary}" />
 
                 <Label
                     Text="See how your spending is distributed across categories."
                     FontSize="13"
-                    TextColor="{StaticResource TextMuted}" />
+                    TextColor="{DynamicResource TextMuted}" />
             </VerticalStackLayout>
 
             <Border
                 Padding="18"
-                BackgroundColor="{StaticResource Surface}"
-                Stroke="{StaticResource Border}"
+                BackgroundColor="{DynamicResource Surface}"
+                Stroke="{DynamicResource Border}"
                 StrokeThickness="1"
                 StrokeShape="RoundRectangle 16">
 
@@ -404,7 +404,7 @@
                             <Label
                                 Text="No expenses recorded for this period."
                                 FontSize="13"
-                                TextColor="{StaticResource TextMuted}"
+                                TextColor="{DynamicResource TextMuted}"
                                 HorizontalTextAlignment="Center"
                                 Margin="0,12" />
                         </BindableLayout.EmptyView>
@@ -418,14 +418,14 @@
                                             Text="{Binding CategoryName}"
                                             FontSize="14"
                                             FontAttributes="Bold"
-                                            TextColor="{StaticResource TextPrimary}" />
+                                            TextColor="{DynamicResource TextPrimary}" />
 
                                         <Label
                                             Grid.Column="1"
                                             Text="{Binding TotalAmount}"
                                             FontSize="14"
                                             FontAttributes="Bold"
-                                            TextColor="{StaticResource TextPrimary}" />
+                                            TextColor="{DynamicResource TextPrimary}" />
                                     </Grid>
 
                                     <Grid ColumnDefinitions="*,*"
@@ -435,13 +435,13 @@
                                             <Label
                                                 Text="Personal"
                                                 FontSize="11"
-                                                TextColor="{StaticResource TextMuted}" />
+                                                TextColor="{DynamicResource TextMuted}" />
 
                                             <Label
                                                 Text="{Binding PersonalAmount}"
                                                 FontSize="12"
                                                 FontAttributes="Bold"
-                                                TextColor="{StaticResource Accent}" />
+                                                TextColor="{DynamicResource Accent}" />
                                         </VerticalStackLayout>
 
                                         <VerticalStackLayout
@@ -451,30 +451,30 @@
                                             <Label
                                                 Text="Employer-funded"
                                                 FontSize="11"
-                                                TextColor="{StaticResource TextMuted}" />
+                                                TextColor="{DynamicResource TextMuted}" />
 
                                             <Label
                                                 Text="{Binding EmployerAmount}"
                                                 FontSize="12"
                                                 FontAttributes="Bold"
-                                                TextColor="{StaticResource Warning}" />
+                                                TextColor="{DynamicResource Warning}" />
                                         </VerticalStackLayout>
                                     </Grid>
 
                                     <ProgressBar
                                         Progress="{Binding Progress}"
-                                        ProgressColor="{StaticResource Accent}"
-                                        BackgroundColor="{StaticResource Border}"
+                                        ProgressColor="{DynamicResource Accent}"
+                                        BackgroundColor="{DynamicResource Border}"
                                         HeightRequest="6" />
 
                                     <Label
                                         Text="{Binding Percentage, StringFormat='{0:F1}% of expenses'}"
                                         FontSize="11"
-                                        TextColor="{StaticResource TextMuted}" />
+                                        TextColor="{DynamicResource TextMuted}" />
 
                                     <BoxView
                                         HeightRequest="1"
-                                        Color="{StaticResource Border}"
+                                        Color="{DynamicResource Border}"
                                         Opacity="0.6" />
 
                                 </VerticalStackLayout>
@@ -491,18 +491,18 @@
                     Text="Income by category"
                     FontSize="21"
                     FontAttributes="Bold"
-                    TextColor="{StaticResource TextPrimary}" />
+                    TextColor="{DynamicResource TextPrimary}" />
 
                 <Label
                     Text="See where your genuine income came from."
                     FontSize="13"
-                    TextColor="{StaticResource TextMuted}" />
+                    TextColor="{DynamicResource TextMuted}" />
             </VerticalStackLayout>
 
             <Border
                 Padding="18"
-                BackgroundColor="{StaticResource Surface}"
-                Stroke="{StaticResource Border}"
+                BackgroundColor="{DynamicResource Surface}"
+                Stroke="{DynamicResource Border}"
                 StrokeThickness="1"
                 StrokeShape="RoundRectangle 16">
 
@@ -516,7 +516,7 @@
                             <Label
                                 Text="No genuine income recorded for this period."
                                 FontSize="13"
-                                TextColor="{StaticResource TextMuted}"
+                                TextColor="{DynamicResource TextMuted}"
                                 HorizontalTextAlignment="Center"
                                 Margin="0,12" />
                         </BindableLayout.EmptyView>
@@ -530,30 +530,30 @@
                                             Text="{Binding CategoryName}"
                                             FontSize="14"
                                             FontAttributes="Bold"
-                                            TextColor="{StaticResource TextPrimary}" />
+                                            TextColor="{DynamicResource TextPrimary}" />
 
                                         <Label
                                             Grid.Column="1"
                                             Text="{Binding Amount}"
                                             FontSize="14"
                                             FontAttributes="Bold"
-                                            TextColor="{StaticResource Success}" />
+                                            TextColor="{DynamicResource Success}" />
                                     </Grid>
 
                                     <ProgressBar
                                         Progress="{Binding Progress}"
-                                        ProgressColor="{StaticResource Success}"
-                                        BackgroundColor="{StaticResource Border}"
+                                        ProgressColor="{DynamicResource Success}"
+                                        BackgroundColor="{DynamicResource Border}"
                                         HeightRequest="6" />
 
                                     <Label
                                         Text="{Binding Percentage, StringFormat='{0:F1}% of income'}"
                                         FontSize="11"
-                                        TextColor="{StaticResource TextMuted}" />
+                                        TextColor="{DynamicResource TextMuted}" />
 
                                     <BoxView
                                         HeightRequest="1"
-                                        Color="{StaticResource Border}"
+                                        Color="{DynamicResource Border}"
                                         Opacity="0.6" />
 
                                 </VerticalStackLayout>
@@ -570,12 +570,12 @@
                     Text="Funding by source"
                     FontSize="21"
                     FontAttributes="Bold"
-                    TextColor="{StaticResource TextPrimary}" />
+                    TextColor="{DynamicResource TextPrimary}" />
 
                 <Label
                     Text="See how much each employer or other source covered during this period."
                     FontSize="13"
-                    TextColor="{StaticResource TextMuted}"
+                    TextColor="{DynamicResource TextMuted}"
                     LineBreakMode="WordWrap" />
             </VerticalStackLayout>
 
@@ -586,8 +586,8 @@
                 <CollectionView.EmptyView>
                     <Border
                         Padding="24"
-                        BackgroundColor="{StaticResource Surface}"
-                        Stroke="{StaticResource Border}"
+                        BackgroundColor="{DynamicResource Surface}"
+                        Stroke="{DynamicResource Border}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 16">
 
@@ -605,13 +605,13 @@
                                 Text="No external funding yet"
                                 FontSize="15"
                                 FontAttributes="Bold"
-                                TextColor="{StaticResource TextPrimary}"
+                                TextColor="{DynamicResource TextPrimary}"
                                 HorizontalTextAlignment="Center" />
 
                             <Label
                                 Text="No externally funded expenses were recorded for this period."
                                 FontSize="13"
-                                TextColor="{StaticResource TextMuted}"
+                                TextColor="{DynamicResource TextMuted}"
                                 HorizontalTextAlignment="Center"
                                 LineBreakMode="WordWrap" />
                         </VerticalStackLayout>
@@ -623,8 +623,8 @@
                         <Border
                             Margin="0,0,0,10"
                             Padding="16"
-                            BackgroundColor="{StaticResource Surface}"
-                            Stroke="{StaticResource Border}"
+                            BackgroundColor="{DynamicResource Surface}"
+                            Stroke="{DynamicResource Border}"
                             StrokeThickness="1"
                             StrokeShape="RoundRectangle 14">
 
@@ -635,7 +635,7 @@
                                 <Border
                                     WidthRequest="40"
                                     HeightRequest="40"
-                                    BackgroundColor="#2DF5B942"
+                                    BackgroundColor="{DynamicResource WarningTint}"
                                     StrokeThickness="0"
                                     StrokeShape="RoundRectangle 12"
                                     VerticalOptions="Center">
@@ -657,13 +657,13 @@
                                         Text="{Binding SourceName}"
                                         FontSize="14"
                                         FontAttributes="Bold"
-                                        TextColor="{StaticResource TextPrimary}"
+                                        TextColor="{DynamicResource TextPrimary}"
                                         LineBreakMode="WordWrap" />
 
                                     <Label
                                         Text="Expenses covered"
                                         FontSize="12"
-                                        TextColor="{StaticResource TextMuted}" />
+                                        TextColor="{DynamicResource TextMuted}" />
                                 </VerticalStackLayout>
 
                                 <Label
@@ -671,7 +671,7 @@
                                     Text="{Binding Amount}"
                                     FontSize="14"
                                     FontAttributes="Bold"
-                                    TextColor="{StaticResource Warning}"
+                                    TextColor="{DynamicResource Warning}"
                                     VerticalOptions="Center" />
                             </Grid>
                         </Border>

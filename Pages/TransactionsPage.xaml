@@ -4,7 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     Title="Transactions"
-    BackgroundColor="{StaticResource PageBackground}"
+    BackgroundColor="{DynamicResource PageBackground}"
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False">
 
@@ -22,8 +22,8 @@
                 Grid.Column="0"
                 WidthRequest="44"
                 HeightRequest="44"
-                BackgroundColor="{StaticResource Surface}"
-                Stroke="{StaticResource Border}"
+                BackgroundColor="{DynamicResource Surface}"
+                Stroke="{DynamicResource Border}"
                 StrokeThickness="1"
                 Padding="0"
                 VerticalOptions="Center">
@@ -53,12 +53,12 @@
                     Text="Transactions"
                     FontSize="25"
                     FontAttributes="Bold"
-                    TextColor="{StaticResource TextPrimary}" />
+                    TextColor="{DynamicResource TextPrimary}" />
 
                 <Label
                     Text="Review your income and expenses."
                     FontSize="13"
-                    TextColor="{StaticResource TextMuted}" />
+                    TextColor="{DynamicResource TextMuted}" />
             </VerticalStackLayout>
         </Grid>
 
@@ -66,7 +66,7 @@
         <Label
             Grid.Row="1"
             Text="{Binding ErrorMessage}"
-            TextColor="{StaticResource Error}"
+            TextColor="{DynamicResource Error}"
             FontSize="13"
             LineBreakMode="WordWrap" />
 
@@ -93,13 +93,13 @@
                         Text="No transactions yet"
                         FontSize="18"
                         FontAttributes="Bold"
-                        TextColor="{StaticResource TextPrimary}"
+                        TextColor="{DynamicResource TextPrimary}"
                         HorizontalTextAlignment="Center" />
 
                     <Label
                         Text="Your income and expenses will appear here."
                         FontSize="13"
-                        TextColor="{StaticResource TextMuted}"
+                        TextColor="{DynamicResource TextMuted}"
                         HorizontalTextAlignment="Center" />
                 </VerticalStackLayout>
             </CollectionView.EmptyView>
@@ -109,8 +109,8 @@
                     <Border
                         Margin="0,0,0,12"
                         Padding="16"
-                        BackgroundColor="{StaticResource Surface}"
-                        Stroke="{StaticResource Border}"
+                        BackgroundColor="{DynamicResource Surface}"
+                        Stroke="{DynamicResource Border}"
                         StrokeThickness="1">
 
                         <Border.StrokeShape>
@@ -133,13 +133,13 @@
                                     Text="{Binding Title}"
                                     FontSize="16"
                                     FontAttributes="Bold"
-                                    TextColor="{StaticResource TextPrimary}"
+                                    TextColor="{DynamicResource TextPrimary}"
                                     LineBreakMode="TailTruncation" />
 
                                 <Label
                                     Text="{Binding Category}"
                                     FontSize="13"
-                                    TextColor="{StaticResource TextMuted}" />
+                                    TextColor="{DynamicResource TextMuted}" />
                             </VerticalStackLayout>
 
                             <!-- Amount and options -->
@@ -156,7 +156,7 @@
                                     Text="{Binding Amount, StringFormat='UGX {0:N0}'}"
                                     FontSize="14"
                                     FontAttributes="Bold"
-                                    TextColor="{StaticResource TextPrimary}"
+                                    TextColor="{DynamicResource TextPrimary}"
                                     VerticalOptions="Center"
                                     HorizontalTextAlignment="End" />
 
@@ -166,7 +166,7 @@
                                     Clicked="OnOptionsClicked"
                                     CommandParameter="{Binding .}"
                                     BackgroundColor="Transparent"
-                                    TextColor="{StaticResource TextMuted}"
+                                    TextColor="{DynamicResource TextMuted}"
                                     FontSize="22"
                                     Padding="0"
                                     HeightRequest="32"
@@ -183,7 +183,7 @@
                                 Grid.Column="0"
                                 Text="{Binding Kind}"
                                 FontSize="12"
-                                TextColor="{StaticResource Accent}" />
+                                TextColor="{DynamicResource Accent}" />
 
                             <!-- Date -->
                             <Label
@@ -191,7 +191,7 @@
                                 Grid.Column="1"
                                 Text="{Binding OccurredAt, StringFormat='{0:dd MMM yyyy}'}"
                                 FontSize="12"
-                                TextColor="{StaticResource TextMuted}"
+                                TextColor="{DynamicResource TextMuted}"
                                 HorizontalTextAlignment="End" />
 
                             <!-- Source -->
@@ -201,7 +201,7 @@
                                 Grid.ColumnSpan="2"
                                 Text="{Binding SourceName}"
                                 FontSize="12"
-                                TextColor="{StaticResource TextMuted}"
+                                TextColor="{DynamicResource TextMuted}"
                                 LineBreakMode="TailTruncation" />
 
                         </Grid>

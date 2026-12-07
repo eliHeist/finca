@@ -4,7 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     Title="Add Expense"
-    BackgroundColor="{StaticResource PageBackground}"
+    BackgroundColor="{DynamicResource PageBackground}"
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False">
 
@@ -19,7 +19,7 @@
                 <Border
                     WidthRequest="52"
                     HeightRequest="52"
-                    BackgroundColor="#2DF2390A"
+                    BackgroundColor="{DynamicResource AccentTint}"
                     StrokeThickness="0"
                     StrokeShape="RoundRectangle 16"
                     VerticalOptions="Center">
@@ -41,12 +41,12 @@
                         Text="Add expense"
                         FontSize="26"
                         FontAttributes="Bold"
-                        TextColor="{StaticResource TextPrimary}" />
+                        TextColor="{DynamicResource TextPrimary}" />
 
                     <Label
                         Text="Record money you spent."
                         FontSize="14"
-                        TextColor="{StaticResource TextMuted}" />
+                        TextColor="{DynamicResource TextMuted}" />
                 </VerticalStackLayout>
             </Grid>
 
@@ -56,11 +56,11 @@
                     Text="Amount"
                     FontSize="14"
                     FontAttributes="Bold"
-                    TextColor="{StaticResource TextPrimary}" />
+                    TextColor="{DynamicResource TextPrimary}" />
 
                 <Border
-                    BackgroundColor="{StaticResource Surface}"
-                    Stroke="{StaticResource Border}"
+                    BackgroundColor="{DynamicResource Surface}"
+                    Stroke="{DynamicResource Border}"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 14"
                     Padding="16,10">
@@ -72,15 +72,15 @@
                             Text="UGX"
                             FontSize="15"
                             FontAttributes="Bold"
-                            TextColor="{StaticResource Accent}"
+                            TextColor="{DynamicResource Accent}"
                             VerticalOptions="Center" />
 
                         <Entry
                             Grid.Column="1"
                             Text="{Binding Amount}"
                             Placeholder="0"
-                            PlaceholderColor="{StaticResource TextMuted}"
-                            TextColor="{StaticResource TextPrimary}"
+                            PlaceholderColor="{DynamicResource TextMuted}"
+                            TextColor="{DynamicResource TextPrimary}"
                             Keyboard="Numeric"
                             FontSize="22"
                             FontAttributes="Bold"
@@ -92,7 +92,7 @@
                 <Label
                     Text="Enter the total amount spent."
                     FontSize="12"
-                    TextColor="{StaticResource TextMuted}" />
+                    TextColor="{DynamicResource TextMuted}" />
             </VerticalStackLayout>
 
             <!-- Category -->
@@ -101,22 +101,22 @@
                     Text="Category"
                     FontSize="14"
                     FontAttributes="Bold"
-                    TextColor="{StaticResource TextPrimary}" />
+                    TextColor="{DynamicResource TextPrimary}" />
 
                 <Border
-                    BackgroundColor="{StaticResource Surface}"
-                    Stroke="{StaticResource Border}"
+                    BackgroundColor="{DynamicResource Surface}"
+                    Stroke="{DynamicResource Border}"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 14"
                     Padding="12,2">
 
                     <Picker
                         Title="Choose a category"
-                        TitleColor="{StaticResource TextMuted}"
+                        TitleColor="{DynamicResource TextMuted}"
                         ItemsSource="{Binding Categories}"
                         ItemDisplayBinding="{Binding Name}"
                         SelectedItem="{Binding SelectedCategory}"
-                        TextColor="{StaticResource TextPrimary}"
+                        TextColor="{DynamicResource TextPrimary}"
                         BackgroundColor="Transparent" />
                 </Border>
             </VerticalStackLayout>
@@ -127,18 +127,18 @@
                     Text="Date spent"
                     FontSize="14"
                     FontAttributes="Bold"
-                    TextColor="{StaticResource TextPrimary}" />
+                    TextColor="{DynamicResource TextPrimary}" />
 
                 <Border
-                    BackgroundColor="{StaticResource Surface}"
-                    Stroke="{StaticResource Border}"
+                    BackgroundColor="{DynamicResource Surface}"
+                    Stroke="{DynamicResource Border}"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 14"
                     Padding="12,2">
 
                     <DatePicker
                         Date="{Binding OccurredAt}"
-                        TextColor="{StaticResource TextPrimary}"
+                        TextColor="{DynamicResource TextPrimary}"
                         BackgroundColor="Transparent"
                         Format="dd MMM yyyy" />
                 </Border>
@@ -150,11 +150,11 @@
                     Text="Description"
                     FontSize="14"
                     FontAttributes="Bold"
-                    TextColor="{StaticResource TextPrimary}" />
+                    TextColor="{DynamicResource TextPrimary}" />
 
                 <Border
-                    BackgroundColor="{StaticResource Surface}"
-                    Stroke="{StaticResource Border}"
+                    BackgroundColor="{DynamicResource Surface}"
+                    Stroke="{DynamicResource Border}"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 14"
                     Padding="14,4">
@@ -162,8 +162,8 @@
                     <Entry
                         Text="{Binding Description}"
                         Placeholder="e.g. Groceries, transport"
-                        PlaceholderColor="{StaticResource TextMuted}"
-                        TextColor="{StaticResource TextPrimary}"
+                        PlaceholderColor="{DynamicResource TextMuted}"
+                        TextColor="{DynamicResource TextPrimary}"
                         BackgroundColor="Transparent"
                         ClearButtonVisibility="WhileEditing" />
                 </Border>
@@ -171,14 +171,14 @@
                 <Label
                     Text="Optional — add details to help identify this expense."
                     FontSize="12"
-                    TextColor="{StaticResource TextMuted}" />
+                    TextColor="{DynamicResource TextMuted}" />
             </VerticalStackLayout>
 
             <!-- External funding -->
             <Border
                 Padding="16"
-                BackgroundColor="{StaticResource Surface}"
-                Stroke="{StaticResource Border}"
+                BackgroundColor="{DynamicResource Surface}"
+                Stroke="{DynamicResource Border}"
                 StrokeThickness="1"
                 StrokeShape="RoundRectangle 16">
 
@@ -190,7 +190,7 @@
                         <Border
                             WidthRequest="42"
                             HeightRequest="42"
-                            BackgroundColor="#2DF5B942"
+                            BackgroundColor="{DynamicResource WarningTint}"
                             StrokeThickness="0"
                             StrokeShape="RoundRectangle 12"
                             VerticalOptions="Center">
@@ -212,12 +212,12 @@
                                 Text="External funding"
                                 FontSize="16"
                                 FontAttributes="Bold"
-                                TextColor="{StaticResource TextPrimary}" />
+                                TextColor="{DynamicResource TextPrimary}" />
 
                             <Label
                                 Text="Was this expense covered by an employer or another source?"
                                 FontSize="12"
-                                TextColor="{StaticResource TextMuted}"
+                                TextColor="{DynamicResource TextMuted}"
                                 LineBreakMode="WordWrap" />
                         </VerticalStackLayout>
                     </Grid>
@@ -228,19 +228,19 @@
                         <Label
                             Text="Externally funded"
                             FontSize="14"
-                            TextColor="{StaticResource TextPrimary}"
+                            TextColor="{DynamicResource TextPrimary}"
                             VerticalOptions="Center" />
 
                         <Switch
                             Grid.Column="1"
                             IsToggled="{Binding IsExternallyFunded}"
-                            OnColor="{StaticResource Accent}"
+                            OnColor="{DynamicResource Accent}"
                             VerticalOptions="Center" />
                     </Grid>
 
                     <BoxView
                         HeightRequest="1"
-                        Color="{StaticResource Border}"
+                        Color="{DynamicResource Border}"
                         IsVisible="{Binding IsExternallyFunded}" />
 
                     <VerticalStackLayout
@@ -251,29 +251,29 @@
                             Text="Funding source"
                             FontSize="14"
                             FontAttributes="Bold"
-                            TextColor="{StaticResource TextPrimary}" />
+                            TextColor="{DynamicResource TextPrimary}" />
 
                         <Border
-                            BackgroundColor="{StaticResource PageBackground}"
-                            Stroke="{StaticResource Border}"
+                            BackgroundColor="{DynamicResource PageBackground}"
+                            Stroke="{DynamicResource Border}"
                             StrokeThickness="1"
                             StrokeShape="RoundRectangle 12"
                             Padding="12,2">
 
                             <Picker
                                 Title="Choose a source"
-                                TitleColor="{StaticResource TextMuted}"
+                                TitleColor="{DynamicResource TextMuted}"
                                 ItemsSource="{Binding Sources}"
                                 ItemDisplayBinding="{Binding Name}"
                                 SelectedItem="{Binding SelectedSource}"
-                                TextColor="{StaticResource TextPrimary}"
+                                TextColor="{DynamicResource TextPrimary}"
                                 BackgroundColor="Transparent" />
                         </Border>
 
                         <Label
                             Text="The expense will be associated with this source in your reports."
                             FontSize="12"
-                            TextColor="{StaticResource TextMuted}"
+                            TextColor="{DynamicResource TextMuted}"
                             LineBreakMode="WordWrap" />
                     </VerticalStackLayout>
 
@@ -283,7 +283,7 @@
             <!-- Status -->
             <Label
                 Text="{Binding StatusMessage}"
-                TextColor="{StaticResource TextMuted}"
+                TextColor="{DynamicResource TextMuted}"
                 FontSize="13"
                 LineBreakMode="WordWrap" />
 
@@ -295,9 +295,9 @@
                 <Button
                     Text="Cancel"
                     Clicked="OnCancelClicked"
-                    BackgroundColor="{StaticResource Surface}"
-                    TextColor="{StaticResource TextPrimary}"
-                    BorderColor="{StaticResource Border}"
+                    BackgroundColor="{DynamicResource Surface}"
+                    TextColor="{DynamicResource TextPrimary}"
+                    BorderColor="{DynamicResource Border}"
                     BorderWidth="1"
                     FontSize="15"
                     FontAttributes="Bold"
@@ -308,7 +308,7 @@
                     Grid.Column="1"
                     Text="Save expense"
                     Command="{Binding SaveCommand}"
-                    BackgroundColor="{StaticResource Accent}"
+                    BackgroundColor="{DynamicResource Accent}"
                     TextColor="White"
                     FontSize="15"
                     FontAttributes="Bold"
@@ -319,7 +319,7 @@
             <ActivityIndicator
                 IsRunning="{Binding IsBusy}"
                 IsVisible="{Binding IsBusy}"
-                Color="{StaticResource Accent}"
+                Color="{DynamicResource Accent}"
                 HorizontalOptions="Center" />
 
         </VerticalStackLayout>

@@ -7,7 +7,7 @@
     xmlns:models="clr-namespace:FinanceTracker.Models"
     x:DataType="vm:PurchaseItemViewModel"
     Title="Mark as bought"
-    BackgroundColor="{StaticResource PageBackground}"
+    BackgroundColor="{DynamicResource PageBackground}"
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False">
 
@@ -20,7 +20,7 @@
 
                 <Border WidthRequest="52"
                         HeightRequest="52"
-                        BackgroundColor="#2DF2390A"
+                        BackgroundColor="{DynamicResource AccentTint}"
                         StrokeThickness="0"
                         StrokeShape="RoundRectangle 16"
                         VerticalOptions="Center">
@@ -39,16 +39,16 @@
                     <Label Text="{Binding ItemName, StringFormat='Bought {0}'}"
                            FontSize="24"
                            FontAttributes="Bold"
-                           TextColor="{StaticResource TextPrimary}"
+                           TextColor="{DynamicResource TextPrimary}"
                            LineBreakMode="WordWrap" />
 
                     <Label Text="{Binding Context}"
                            FontSize="13"
-                           TextColor="{StaticResource TextMuted}" />
+                           TextColor="{DynamicResource TextMuted}" />
 
                     <Label Text="{Binding EstimateText}"
                            FontSize="13"
-                           TextColor="{StaticResource TextMuted}" />
+                           TextColor="{DynamicResource TextMuted}" />
                 </VerticalStackLayout>
             </Grid>
 
@@ -57,10 +57,10 @@
                 <Label Text="Item price"
                        FontSize="14"
                        FontAttributes="Bold"
-                       TextColor="{StaticResource TextPrimary}" />
+                       TextColor="{DynamicResource TextPrimary}" />
 
-                <Border BackgroundColor="{StaticResource Surface}"
-                        Stroke="{StaticResource Border}"
+                <Border BackgroundColor="{DynamicResource Surface}"
+                        Stroke="{DynamicResource Border}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 14"
                         Padding="16,10">
@@ -71,14 +71,14 @@
                         <Label Text="UGX"
                                FontSize="15"
                                FontAttributes="Bold"
-                               TextColor="{StaticResource Accent}"
+                               TextColor="{DynamicResource Accent}"
                                VerticalOptions="Center" />
 
                         <Entry Grid.Column="1"
                                Text="{Binding Price}"
                                Placeholder="0"
-                               PlaceholderColor="{StaticResource TextMuted}"
-                               TextColor="{StaticResource TextPrimary}"
+                               PlaceholderColor="{DynamicResource TextMuted}"
+                               TextColor="{DynamicResource TextPrimary}"
                                Keyboard="Numeric"
                                FontSize="22"
                                FontAttributes="Bold"
@@ -89,7 +89,7 @@
 
                 <Label Text="What you paid for the item itself."
                        FontSize="12"
-                       TextColor="{StaticResource TextMuted}" />
+                       TextColor="{DynamicResource TextMuted}" />
             </VerticalStackLayout>
 
             <!-- Other charges -->
@@ -98,15 +98,15 @@
                     <Label Text="Other charges"
                            FontSize="14"
                            FontAttributes="Bold"
-                           TextColor="{StaticResource TextPrimary}"
+                           TextColor="{DynamicResource TextPrimary}"
                            VerticalOptions="Center" />
 
                     <Button Grid.Column="1"
                             Text="+ Add charge"
                             Command="{Binding AddChargeCommand}"
-                            BackgroundColor="{StaticResource Surface}"
-                            TextColor="{StaticResource Accent}"
-                            BorderColor="{StaticResource Border}"
+                            BackgroundColor="{DynamicResource Surface}"
+                            TextColor="{DynamicResource Accent}"
+                            BorderColor="{DynamicResource Border}"
                             BorderWidth="1"
                             FontSize="13"
                             FontAttributes="Bold"
@@ -119,8 +119,8 @@
                                      BindableLayout.ItemsSource="{Binding Charges}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:ChargeEntry">
-                            <Border BackgroundColor="{StaticResource Surface}"
-                                    Stroke="{StaticResource Border}"
+                            <Border BackgroundColor="{DynamicResource Surface}"
+                                    Stroke="{DynamicResource Border}"
                                     StrokeThickness="1"
                                     StrokeShape="RoundRectangle 14"
                                     Padding="12,4">
@@ -130,15 +130,15 @@
 
                                     <Entry Text="{Binding Name}"
                                            Placeholder="e.g. Transport"
-                                           PlaceholderColor="{StaticResource TextMuted}"
-                                           TextColor="{StaticResource TextPrimary}"
+                                           PlaceholderColor="{DynamicResource TextMuted}"
+                                           TextColor="{DynamicResource TextPrimary}"
                                            BackgroundColor="Transparent" />
 
                                     <Entry Grid.Column="1"
                                            Text="{Binding Amount}"
                                            Placeholder="UGX 0"
-                                           PlaceholderColor="{StaticResource TextMuted}"
-                                           TextColor="{StaticResource TextPrimary}"
+                                           PlaceholderColor="{DynamicResource TextMuted}"
+                                           TextColor="{DynamicResource TextPrimary}"
                                            Keyboard="Numeric"
                                            BackgroundColor="Transparent" />
 
@@ -147,7 +147,7 @@
                                             Clicked="OnRemoveChargeClicked"
                                             CommandParameter="{Binding .}"
                                             BackgroundColor="Transparent"
-                                            TextColor="{StaticResource Error}"
+                                            TextColor="{DynamicResource Error}"
                                             FontSize="16"
                                             Padding="0"
                                             WidthRequest="32"
@@ -161,25 +161,25 @@
 
                 <Label Text="Transport, delivery, fitting... each is added to the total."
                        FontSize="12"
-                       TextColor="{StaticResource TextMuted}" />
+                       TextColor="{DynamicResource TextMuted}" />
             </VerticalStackLayout>
 
             <!-- Total -->
             <Border Padding="16"
-                    BackgroundColor="{StaticResource Surface}"
-                    Stroke="{StaticResource Border}"
+                    BackgroundColor="{DynamicResource Surface}"
+                    Stroke="{DynamicResource Border}"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 16">
 
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Total recorded as one expense"
                            FontSize="12"
-                           TextColor="{StaticResource TextMuted}" />
+                           TextColor="{DynamicResource TextMuted}" />
 
                     <Label Text="{Binding TotalText}"
                            FontSize="16"
                            FontAttributes="Bold"
-                           TextColor="{StaticResource TextPrimary}"
+                           TextColor="{DynamicResource TextPrimary}"
                            LineBreakMode="WordWrap" />
                 </VerticalStackLayout>
             </Border>
@@ -189,20 +189,20 @@
                 <Label Text="Expense category"
                        FontSize="14"
                        FontAttributes="Bold"
-                       TextColor="{StaticResource TextPrimary}" />
+                       TextColor="{DynamicResource TextPrimary}" />
 
-                <Border BackgroundColor="{StaticResource Surface}"
-                        Stroke="{StaticResource Border}"
+                <Border BackgroundColor="{DynamicResource Surface}"
+                        Stroke="{DynamicResource Border}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 14"
                         Padding="12,2">
 
                     <Picker Title="Choose a category"
-                            TitleColor="{StaticResource TextMuted}"
+                            TitleColor="{DynamicResource TextMuted}"
                             ItemsSource="{Binding Categories}"
                             ItemDisplayBinding="{Binding Name, x:DataType=models:Category}"
                             SelectedItem="{Binding SelectedCategory}"
-                            TextColor="{StaticResource TextPrimary}"
+                            TextColor="{DynamicResource TextPrimary}"
                             BackgroundColor="Transparent" />
                 </Border>
             </VerticalStackLayout>
@@ -212,16 +212,16 @@
                 <Label Text="Date bought"
                        FontSize="14"
                        FontAttributes="Bold"
-                       TextColor="{StaticResource TextPrimary}" />
+                       TextColor="{DynamicResource TextPrimary}" />
 
-                <Border BackgroundColor="{StaticResource Surface}"
-                        Stroke="{StaticResource Border}"
+                <Border BackgroundColor="{DynamicResource Surface}"
+                        Stroke="{DynamicResource Border}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 14"
                         Padding="12,2">
 
                     <DatePicker Date="{Binding OccurredAt}"
-                                TextColor="{StaticResource TextPrimary}"
+                                TextColor="{DynamicResource TextPrimary}"
                                 BackgroundColor="Transparent"
                                 Format="dd MMM yyyy" />
                 </Border>
@@ -229,8 +229,8 @@
 
             <!-- External funding -->
             <Border Padding="16"
-                    BackgroundColor="{StaticResource Surface}"
-                    Stroke="{StaticResource Border}"
+                    BackgroundColor="{DynamicResource Surface}"
+                    Stroke="{DynamicResource Border}"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 16">
 
@@ -243,33 +243,33 @@
                             <Label Text="Externally funded"
                                    FontSize="15"
                                    FontAttributes="Bold"
-                                   TextColor="{StaticResource TextPrimary}" />
+                                   TextColor="{DynamicResource TextPrimary}" />
 
                             <Label Text="Was this purchase covered by an employer or another source?"
                                    FontSize="12"
-                                   TextColor="{StaticResource TextMuted}"
+                                   TextColor="{DynamicResource TextMuted}"
                                    LineBreakMode="WordWrap" />
                         </VerticalStackLayout>
 
                         <Switch Grid.Column="1"
                                 IsToggled="{Binding IsExternallyFunded}"
-                                OnColor="{StaticResource Accent}"
+                                OnColor="{DynamicResource Accent}"
                                 VerticalOptions="Center" />
                     </Grid>
 
                     <Border IsVisible="{Binding IsExternallyFunded}"
-                            BackgroundColor="{StaticResource PageBackground}"
-                            Stroke="{StaticResource Border}"
+                            BackgroundColor="{DynamicResource PageBackground}"
+                            Stroke="{DynamicResource Border}"
                             StrokeThickness="1"
                             StrokeShape="RoundRectangle 12"
                             Padding="12,2">
 
                         <Picker Title="Choose a source"
-                                TitleColor="{StaticResource TextMuted}"
+                                TitleColor="{DynamicResource TextMuted}"
                                 ItemsSource="{Binding Sources}"
                                 ItemDisplayBinding="{Binding Name, x:DataType=models:Organization}"
                                 SelectedItem="{Binding SelectedSource}"
-                                TextColor="{StaticResource TextPrimary}"
+                                TextColor="{DynamicResource TextPrimary}"
                                 BackgroundColor="Transparent" />
                     </Border>
                 </VerticalStackLayout>
@@ -277,7 +277,7 @@
 
             <!-- Status -->
             <Label Text="{Binding StatusMessage}"
-                   TextColor="{StaticResource Error}"
+                   TextColor="{DynamicResource Error}"
                    FontSize="13"
                    LineBreakMode="WordWrap" />
 
@@ -287,9 +287,9 @@
 
                 <Button Text="Cancel"
                         Clicked="OnCancelClicked"
-                        BackgroundColor="{StaticResource Surface}"
-                        TextColor="{StaticResource TextPrimary}"
-                        BorderColor="{StaticResource Border}"
+                        BackgroundColor="{DynamicResource Surface}"
+                        TextColor="{DynamicResource TextPrimary}"
+                        BorderColor="{DynamicResource Border}"
                         BorderWidth="1"
                         FontSize="15"
                         FontAttributes="Bold"
@@ -299,7 +299,7 @@
                 <Button Grid.Column="1"
                         Text="Save purchase"
                         Command="{Binding SaveCommand}"
-                        BackgroundColor="{StaticResource Accent}"
+                        BackgroundColor="{DynamicResource Accent}"
                         TextColor="White"
                         FontSize="15"
                         FontAttributes="Bold"
@@ -309,7 +309,7 @@
 
             <ActivityIndicator IsRunning="{Binding IsBusy}"
                                IsVisible="{Binding IsBusy}"
-                               Color="{StaticResource Accent}"
+                               Color="{DynamicResource Accent}"
                                HorizontalOptions="Center" />
 
         </VerticalStackLayout>

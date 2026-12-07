@@ -4,7 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     Title="Settings"
-    BackgroundColor="{StaticResource PageBackground}"
+    BackgroundColor="{DynamicResource PageBackground}"
     Shell.NavBarIsVisible="False">
 
     <ScrollView>
@@ -16,12 +16,65 @@
                     Text="Settings"
                     FontSize="30"
                     FontAttributes="Bold"
-                    TextColor="{StaticResource TextPrimary}" />
+                    TextColor="{DynamicResource TextPrimary}" />
 
                 <Label
                     Text="Manage your finance tracker"
                     FontSize="14"
-                    TextColor="{StaticResource TextMuted}" />
+                    TextColor="{DynamicResource TextMuted}" />
+            </VerticalStackLayout>
+
+            <!-- Appearance section -->
+            <VerticalStackLayout Spacing="12">
+
+                <Label
+                    Text="APPEARANCE"
+                    FontSize="12"
+                    FontAttributes="Bold"
+                    TextColor="{DynamicResource TextMuted}" />
+
+                <Border
+                    Padding="6"
+                    BackgroundColor="{DynamicResource Surface}"
+                    Stroke="{DynamicResource Border}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16">
+
+                    <Grid ColumnDefinitions="*,*,*"
+                          ColumnSpacing="6">
+
+                        <Button x:Name="SystemThemeButton"
+                                Text="System"
+                                Clicked="OnThemeClicked"
+                                FontSize="14"
+                                FontAttributes="Bold"
+                                CornerRadius="12"
+                                HeightRequest="44" />
+
+                        <Button x:Name="LightThemeButton"
+                                Grid.Column="1"
+                                Text="Light"
+                                Clicked="OnThemeClicked"
+                                FontSize="14"
+                                FontAttributes="Bold"
+                                CornerRadius="12"
+                                HeightRequest="44" />
+
+                        <Button x:Name="DarkThemeButton"
+                                Grid.Column="2"
+                                Text="Dark"
+                                Clicked="OnThemeClicked"
+                                FontSize="14"
+                                FontAttributes="Bold"
+                                CornerRadius="12"
+                                HeightRequest="44" />
+                    </Grid>
+                </Border>
+
+                <Label
+                    Text="System follows your phone's light or dark setting."
+                    FontSize="12"
+                    TextColor="{DynamicResource TextMuted}" />
             </VerticalStackLayout>
 
             <!-- Management section -->
@@ -31,13 +84,13 @@
                     Text="MANAGEMENT"
                     FontSize="12"
                     FontAttributes="Bold"
-                    TextColor="{StaticResource TextMuted}" />
+                    TextColor="{DynamicResource TextMuted}" />
 
                 <!-- Accounts -->
                 <Border
                     Padding="16"
-                    BackgroundColor="{StaticResource Surface}"
-                    Stroke="{StaticResource Border}"
+                    BackgroundColor="{DynamicResource Surface}"
+                    Stroke="{DynamicResource Border}"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 16">
 
@@ -47,7 +100,7 @@
                         <Border
                             WidthRequest="48"
                             HeightRequest="48"
-                            BackgroundColor="#2AF2390A"
+                            BackgroundColor="{DynamicResource AccentTint}"
                             StrokeThickness="0"
                             StrokeShape="RoundRectangle 12"
                             VerticalOptions="Center">
@@ -70,12 +123,12 @@
                                 Text="Accounts"
                                 FontSize="16"
                                 FontAttributes="Bold"
-                                TextColor="{StaticResource TextPrimary}" />
+                                TextColor="{DynamicResource TextPrimary}" />
 
                             <Label
                                 Text="Manage Personal and External accounts"
                                 FontSize="12"
-                                TextColor="{StaticResource TextMuted}" />
+                                TextColor="{DynamicResource TextMuted}" />
                         </VerticalStackLayout>
 
                         <Image
@@ -95,8 +148,8 @@
                 <!-- Sources -->
                 <Border
                     Padding="16"
-                    BackgroundColor="{StaticResource Surface}"
-                    Stroke="{StaticResource Border}"
+                    BackgroundColor="{DynamicResource Surface}"
+                    Stroke="{DynamicResource Border}"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 16">
 
@@ -106,7 +159,7 @@
                         <Border
                             WidthRequest="48"
                             HeightRequest="48"
-                            BackgroundColor="#2AF2390A"
+                            BackgroundColor="{DynamicResource AccentTint}"
                             StrokeThickness="0"
                             StrokeShape="RoundRectangle 12"
                             VerticalOptions="Center">
@@ -129,12 +182,12 @@
                                 Text="Sources"
                                 FontSize="16"
                                 FontAttributes="Bold"
-                                TextColor="{StaticResource TextPrimary}" />
+                                TextColor="{DynamicResource TextPrimary}" />
 
                             <Label
                                 Text="Manage funding organizations"
                                 FontSize="12"
-                                TextColor="{StaticResource TextMuted}" />
+                                TextColor="{DynamicResource TextMuted}" />
                         </VerticalStackLayout>
 
                         <Image
@@ -154,8 +207,8 @@
                 <!-- Categories -->
                 <Border
                     Padding="16"
-                    BackgroundColor="{StaticResource Surface}"
-                    Stroke="{StaticResource Border}"
+                    BackgroundColor="{DynamicResource Surface}"
+                    Stroke="{DynamicResource Border}"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 16">
 
@@ -165,7 +218,7 @@
                         <Border
                             WidthRequest="48"
                             HeightRequest="48"
-                            BackgroundColor="#2AF2390A"
+                            BackgroundColor="{DynamicResource AccentTint}"
                             StrokeThickness="0"
                             StrokeShape="RoundRectangle 12"
                             VerticalOptions="Center">
@@ -188,12 +241,12 @@
                                 Text="Categories"
                                 FontSize="16"
                                 FontAttributes="Bold"
-                                TextColor="{StaticResource TextPrimary}" />
+                                TextColor="{DynamicResource TextPrimary}" />
 
                             <Label
                                 Text="Organize income and expense categories"
                                 FontSize="12"
-                                TextColor="{StaticResource TextMuted}" />
+                                TextColor="{DynamicResource TextMuted}" />
                         </VerticalStackLayout>
 
                         <Image
@@ -216,7 +269,7 @@
             <VerticalStackLayout Spacing="2">
 
                 <Image
-                    Source="logo.png"
+                    Source="{AppThemeBinding Light=arupiyafulllogo.png, Dark=logo.png}"
                     WidthRequest="256"
                     HeightRequest="256"
                     Aspect="AspectFit"
@@ -228,7 +281,7 @@
                     FontSize="14"
                     FontAttributes="Bold"
                     HorizontalOptions="Center"
-                    TextColor="{StaticResource TextMuted}" />
+                    TextColor="{DynamicResource TextMuted}" />
 
             </VerticalStackLayout>
 

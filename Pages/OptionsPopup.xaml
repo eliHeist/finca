@@ -11,7 +11,7 @@
     <Border
         WidthRequest="300"
         Padding="16"
-        BackgroundColor="{StaticResource Surface}"
+        BackgroundColor="{DynamicResource Surface}"
         StrokeThickness="0">
 
         <Border.StrokeShape>
@@ -28,7 +28,7 @@
                 CharacterSpacing="1.2"
                 FontAttributes="Bold"
                 HorizontalTextAlignment="Center"
-                TextColor="{StaticResource TextMuted}" />
+                TextColor="{DynamicResource TextMuted}" />
 
             <VerticalStackLayout
                 x:Name="OptionsLayout"
@@ -37,14 +37,14 @@
             <BoxView
                 HeightRequest="1"
                 Margin="4,4"
-                Color="{StaticResource Border}"
+                Color="{DynamicResource Border}"
                 Opacity="0.5" />
 
             <Button
                 Text="Cancel"
                 Clicked="OnCancelClicked"
                 BackgroundColor="Transparent"
-                TextColor="{StaticResource TextMuted}"
+                TextColor="{DynamicResource TextMuted}"
                 FontSize="14"
                 HorizontalOptions="Fill"
                 Padding="12,12"

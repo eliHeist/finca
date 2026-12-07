@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Light theme. Every key here must also exist in DarkTheme.xaml.
+    Pages use these keys with DynamicResource so they switch live.
+    Palette from the logo: orange #FA430E, navy #14202D / #1E2C40,
+    blue-grey #DAE3F0.
+-->
+<ResourceDictionary
+    x:Class="FinanceTracker.Resources.Styles.LightTheme"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Brand (slightly deeper orange so it reads on white) -->
+    <Color x:Key="Accent">#E8400C</Color>
+
+    <!-- Surfaces: white on a blue-grey wash -->
+    <Color x:Key="PageBackground">#F3F6FA</Color>
+    <Color x:Key="Surface">#FFFFFF</Color>
+    <Color x:Key="SurfaceAlt">#EAF0F7</Color>
+    <Color x:Key="Border">#DAE3F0</Color>
+    <Color x:Key="LogoBackdrop">#1E2C40</Color>
+
+    <!-- Text: logo navy -->
+    <Color x:Key="TextPrimary">#14202D</Color>
+    <Color x:Key="TextMuted">#5A6B80</Color>
+
+    <!-- Semantic -->
+    <Color x:Key="Success">#11935F</Color>
+    <Color x:Key="Warning">#B7791F</Color>
+    <Color x:Key="Error">#D2361C</Color>
+    <Color x:Key="ErrorBg">#FDE9E4</Color>
+
+    <!-- Translucent tints behind icons and badges -->
+    <Color x:Key="AccentTint">#1FFA430E</Color>
+    <Color x:Key="SuccessTint">#2011935F</Color>
+    <Color x:Key="WarningTint">#26F5B942</Color>
+
+</ResourceDictionary>

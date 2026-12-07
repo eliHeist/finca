@@ -6,7 +6,7 @@
     xmlns:vm="clr-namespace:FinanceTracker.ViewModels"
     x:DataType="vm:ProjectsViewModel"
     Title="Projects"
-    BackgroundColor="{StaticResource PageBackground}"
+    BackgroundColor="{DynamicResource PageBackground}"
     Shell.NavBarIsVisible="False">
 
     <Grid
@@ -21,17 +21,17 @@
                 <Label Text="Projects"
                        FontSize="28"
                        FontAttributes="Bold"
-                       TextColor="{StaticResource TextPrimary}" />
+                       TextColor="{DynamicResource TextPrimary}" />
 
                 <Label Text="Plan what you need to buy and track what it really cost."
                        FontSize="13"
-                       TextColor="{StaticResource TextMuted}" />
+                       TextColor="{DynamicResource TextMuted}" />
             </VerticalStackLayout>
 
             <Button
                 Text="+  New project"
                 Clicked="OnAddClicked"
-                BackgroundColor="{StaticResource Accent}"
+                BackgroundColor="{DynamicResource Accent}"
                 TextColor="White"
                 FontSize="15"
                 FontAttributes="Bold"
@@ -43,7 +43,7 @@
         <Label
             Grid.Row="1"
             Text="{Binding ErrorMessage}"
-            TextColor="{StaticResource Error}"
+            TextColor="{DynamicResource Error}"
             FontSize="13"
             LineBreakMode="WordWrap" />
 
@@ -62,13 +62,13 @@
 
                     <ActivityIndicator
                         IsRunning="{Binding IsBusy}"
-                        Color="{StaticResource Accent}" />
+                        Color="{DynamicResource Accent}" />
 
                     <Border
                         WidthRequest="64"
                         HeightRequest="64"
-                        BackgroundColor="{StaticResource Surface}"
-                        Stroke="{StaticResource Border}"
+                        BackgroundColor="{DynamicResource Surface}"
+                        Stroke="{DynamicResource Border}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 20"
                         HorizontalOptions="Center">
@@ -85,13 +85,13 @@
                         Text="No projects yet"
                         FontSize="17"
                         FontAttributes="Bold"
-                        TextColor="{StaticResource TextPrimary}"
+                        TextColor="{DynamicResource TextPrimary}"
                         HorizontalTextAlignment="Center" />
 
                     <Label
                         Text="Create a project such as 'Living alone', then add groups and the items you plan to buy."
                         FontSize="13"
-                        TextColor="{StaticResource TextMuted}"
+                        TextColor="{DynamicResource TextMuted}"
                         HorizontalTextAlignment="Center"
                         LineBreakMode="WordWrap" />
                 </VerticalStackLayout>
@@ -102,8 +102,8 @@
                     <Border
                         Margin="0,0,0,12"
                         Padding="16"
-                        BackgroundColor="{StaticResource Surface}"
-                        Stroke="{StaticResource Border}"
+                        BackgroundColor="{DynamicResource Surface}"
+                        Stroke="{DynamicResource Border}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 16">
 
@@ -123,7 +123,7 @@
                                 Text="{Binding Name}"
                                 FontSize="17"
                                 FontAttributes="Bold"
-                                TextColor="{StaticResource TextPrimary}"
+                                TextColor="{DynamicResource TextPrimary}"
                                 LineBreakMode="WordWrap" />
 
                             <Button
@@ -133,7 +133,7 @@
                                 Clicked="OnOptionsClicked"
                                 CommandParameter="{Binding .}"
                                 BackgroundColor="Transparent"
-                                TextColor="{StaticResource TextMuted}"
+                                TextColor="{DynamicResource TextMuted}"
                                 FontSize="22"
                                 Padding="0"
                                 WidthRequest="32"
@@ -147,13 +147,13 @@
                                 Grid.Row="1"
                                 Text="{Binding ProgressText}"
                                 FontSize="12"
-                                TextColor="{StaticResource TextMuted}" />
+                                TextColor="{DynamicResource TextMuted}" />
 
                             <ProgressBar
                                 Grid.Row="2"
                                 Grid.ColumnSpan="2"
                                 Progress="{Binding Progress}"
-                                ProgressColor="{StaticResource Accent}" />
+                                ProgressColor="{DynamicResource Accent}" />
 
                             <Grid
                                 Grid.Row="3"
@@ -163,14 +163,14 @@
                                 <Label
                                     Text="{Binding EstimatedText}"
                                     FontSize="13"
-                                    TextColor="{StaticResource TextMuted}" />
+                                    TextColor="{DynamicResource TextMuted}" />
 
                                 <Label
                                     Grid.Column="1"
                                     Text="{Binding SpentText}"
                                     FontSize="13"
                                     FontAttributes="Bold"
-                                    TextColor="{StaticResource TextPrimary}"
+                                    TextColor="{DynamicResource TextPrimary}"
                                     HorizontalTextAlignment="End" />
                             </Grid>
                         </Grid>

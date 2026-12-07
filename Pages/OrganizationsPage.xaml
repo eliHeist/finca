@@ -6,7 +6,7 @@
     xmlns:vm="clr-namespace:FinanceTracker.ViewModels"
     x:DataType="vm:OrganizationsViewModel"
     Title="Organizations"
-    BackgroundColor="{StaticResource PageBackground}"
+    BackgroundColor="{DynamicResource PageBackground}"
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False">
 
@@ -25,8 +25,8 @@
                 <Border WidthRequest="44"
                         HeightRequest="44"
                         Padding="10"
-                        BackgroundColor="{StaticResource Surface}"
-                        Stroke="{StaticResource Border}"
+                        BackgroundColor="{DynamicResource Surface}"
+                        Stroke="{DynamicResource Border}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 14"
                         VerticalOptions="Start">
@@ -46,18 +46,18 @@
                     <Label Text="Funding sources"
                            FontSize="28"
                            FontAttributes="Bold"
-                           TextColor="{StaticResource TextPrimary}" />
+                           TextColor="{DynamicResource TextPrimary}" />
     
                     <Label Text="Manage employers and organizations that cover your expenses."
                            FontSize="13"
-                           TextColor="{StaticResource TextMuted}" />
+                           TextColor="{DynamicResource TextMuted}" />
                 </VerticalStackLayout>
             </Grid>
 
             <Button
                 Text="+  Add organization"
                 Clicked="OnAddClicked"
-                BackgroundColor="{StaticResource Accent}"
+                BackgroundColor="{DynamicResource Accent}"
                 TextColor="White"
                 FontSize="15"
                 FontAttributes="Bold"
@@ -69,7 +69,7 @@
         <!-- Error message -->
         <Label
             Text="{Binding ErrorMessage}"
-            TextColor="{StaticResource Error}"
+            TextColor="{DynamicResource Error}"
             FontSize="13"
             LineBreakMode="WordWrap" />
 
@@ -88,13 +88,13 @@
 
                     <ActivityIndicator
                         IsRunning="{Binding IsBusy}"
-                        Color="{StaticResource Accent}" />
+                        Color="{DynamicResource Accent}" />
 
                     <Border
                         WidthRequest="64"
                         HeightRequest="64"
-                        BackgroundColor="{StaticResource Surface}"
-                        Stroke="{StaticResource Border}"
+                        BackgroundColor="{DynamicResource Surface}"
+                        Stroke="{DynamicResource Border}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 20"
                         HorizontalOptions="Center">
@@ -111,13 +111,13 @@
                         Text="No organizations yet"
                         FontSize="17"
                         FontAttributes="Bold"
-                        TextColor="{StaticResource TextPrimary}"
+                        TextColor="{DynamicResource TextPrimary}"
                         HorizontalTextAlignment="Center" />
 
                     <Label
                         Text="Add an employer or another source to track expenses it covers."
                         FontSize="13"
-                        TextColor="{StaticResource TextMuted}"
+                        TextColor="{DynamicResource TextMuted}"
                         HorizontalTextAlignment="Center"
                         LineBreakMode="WordWrap" />
                 </VerticalStackLayout>
@@ -128,8 +128,8 @@
                     <Border
                         Margin="0,0,0,12"
                         Padding="16"
-                        BackgroundColor="{StaticResource Surface}"
-                        Stroke="{StaticResource Border}"
+                        BackgroundColor="{DynamicResource Surface}"
+                        Stroke="{DynamicResource Border}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 16">
             
@@ -141,7 +141,7 @@
                             <Border
                                 WidthRequest="44"
                                 HeightRequest="44"
-                                BackgroundColor="#2DF2390A"
+                                BackgroundColor="{DynamicResource AccentTint}"
                                 StrokeThickness="0"
                                 StrokeShape="RoundRectangle 13"
                                 VerticalOptions="Center">
@@ -164,13 +164,13 @@
                                     Text="{Binding Name}"
                                     FontSize="16"
                                     FontAttributes="Bold"
-                                    TextColor="{StaticResource TextPrimary}"
+                                    TextColor="{DynamicResource TextPrimary}"
                                     LineBreakMode="WordWrap" />
             
                                 <Label
                                     Text="{Binding IsActive, StringFormat='Active: {0}'}"
                                     FontSize="12"
-                                    TextColor="{StaticResource TextMuted}" />
+                                    TextColor="{DynamicResource TextMuted}" />
                             </VerticalStackLayout>
             
                             <!-- Status and options -->
@@ -181,7 +181,7 @@
             
                                 <Border
                                     Padding="9,5"
-                                    BackgroundColor="#2035D995"
+                                    BackgroundColor="{DynamicResource SuccessTint}"
                                     StrokeThickness="0"
                                     StrokeShape="RoundRectangle 8"
                                     VerticalOptions="Center">
@@ -190,7 +190,7 @@
                                         Text="Active"
                                         FontSize="11"
                                         FontAttributes="Bold"
-                                        TextColor="{StaticResource Success}">
+                                        TextColor="{DynamicResource Success}">
             
                                         <Label.Triggers>
                                             <DataTrigger
@@ -204,7 +204,7 @@
             
                                                 <Setter
                                                     Property="TextColor"
-                                                    Value="{StaticResource TextMuted}" />
+                                                    Value="{DynamicResource TextMuted}" />
                                             </DataTrigger>
                                         </Label.Triggers>
                                     </Label>
@@ -217,7 +217,7 @@
             
                                             <Setter
                                                 Property="BackgroundColor"
-                                                Value="{StaticResource PageBackground}" />
+                                                Value="{DynamicResource PageBackground}" />
                                         </DataTrigger>
                                     </Border.Triggers>
                                 </Border>
@@ -227,7 +227,7 @@
                                     Clicked="OnOptionsClicked"
                                     CommandParameter="{Binding .}"
                                     BackgroundColor="Transparent"
-                                    TextColor="{StaticResource TextMuted}"
+                                    TextColor="{DynamicResource TextMuted}"
                                     FontSize="22"
                                     Padding="0"
                                     WidthRequest="32"
