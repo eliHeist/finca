@@ -7,6 +7,13 @@ public sealed class Project
 
     public string Name { get; set; } = string.Empty;
 
+    // When the user wants to have everything bought (optional).
+    public DateTime? TargetDate { get; set; }
+
+    // Money set aside for the project (whole UGX). A note only: it stays
+    // in the Personal account and is not a transaction.
+    public long SavedAmount { get; set; }
+
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 }
 
@@ -31,8 +38,14 @@ public sealed class ProjectItem
 
     public string Name { get; set; } = string.Empty;
 
-    // Whole UGX shillings
+    // Whole UGX shillings, for all of them (quantity x unit estimate).
     public long EstimatedAmount { get; set; }
+
+    // How many to buy; 1 for items added before quantities existed.
+    public int Quantity { get; set; } = 1;
+
+    // Must-have items are listed first and counted separately.
+    public bool IsMustHave { get; set; }
 
     // Set when bought: the item price, excluding extra charges.
     public long? ActualAmount { get; set; }

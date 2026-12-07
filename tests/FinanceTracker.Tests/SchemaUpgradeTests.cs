@@ -46,7 +46,16 @@ public class SchemaUpgradeTests
 
     // Undoes what each step added, newest first, giving the database
     // an install at that version would have. Add a block per new step.
-    private const string BackToVersion2 = """
+    private const string BackToVersion3 = """
+        ALTER TABLE "Projects" DROP COLUMN "TargetDate";
+        ALTER TABLE "Projects" DROP COLUMN "SavedAmount";
+        ALTER TABLE "ProjectItems" DROP COLUMN "Quantity";
+        ALTER TABLE "ProjectItems" DROP COLUMN "IsMustHave";
+        PRAGMA user_version = 3;
+        """;
+
+    private const string BackToVersion2 = BackToVersion3 + """
+
         DROP INDEX "IX_Transactions_PaymentMethodId";
         DROP INDEX "IX_RecurringEntries_NextDueDate";
         ALTER TABLE "Transactions" DROP COLUMN "PaymentMethodId";

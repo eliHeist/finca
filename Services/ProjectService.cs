@@ -51,7 +51,9 @@ public sealed class ProjectService(
                 projectItems.Sum(i => i.EstimatedAmount),
                 projectItems.Sum(i => SpentOn(i, chargeTotals)),
                 projectItems.Count,
-                projectItems.Count(i => i.PurchasedAt.HasValue));
+                projectItems.Count(i => i.PurchasedAt.HasValue),
+                project.TargetDate,
+                project.SavedAmount);
         }).ToList();
     }
 
@@ -75,7 +77,8 @@ public sealed class ProjectService(
         var items = await db.ProjectItems
             .AsNoTracking()
             .Where(i => groupIds.Contains(i.GroupId))
-            .OrderBy(i => i.CreatedAtUtc)
+            .OrderByDescending(i => i.IsMustHave)
+            .ThenBy(i => i.CreatedAtUtc)
             .ToListAsync();
 
         var itemIds = items.Select(i => i.Id).ToList();
@@ -100,11 +103,14 @@ public sealed class ProjectService(
                         charges
                             .Where(c => c.ItemId == i.Id)
                             .Select(c => new ChargeDetail(c.Name, c.Amount))
-                            .ToList()))
+                            .ToList(),
+                        i.Quantity,
+                        i.IsMustHave))
                     .ToList()))
             .ToList();
 
-        return new ProjectDetail(project.Id, project.Name, groupDetails);
+        return new ProjectDetail(
+            project.Id, project.Name, groupDetails, project.TargetDate, project.SavedAmount);
     }
 
     public async Task<Guid> CreateProjectAsync(string name)
@@ -233,13 +239,16 @@ public sealed class ProjectService(
 
     // ---------- Items ----------
 
+    /// <summary>Adds an item; the estimate is stored as quantity x unit estimate.</summary>
     public async Task CreateItemAsync(
         Guid groupId,
         string name,
-        long estimatedAmount)
+        long unitEstimate,
+        int quantity = 1,
+        bool isMustHave = false)
     {
         name = ValidateName(name, "Item");
-        ValidateEstimate(estimatedAmount);
+        var estimatedAmount = TotalEstimate(unitEstimate, quantity);
 
         await using var db = await dbFactory.CreateDbContextAsync();
 
@@ -250,7 +259,9 @@ public sealed class ProjectService(
         {
             GroupId = groupId,
             Name = name,
-            EstimatedAmount = estimatedAmount
+            EstimatedAmount = estimatedAmount,
+            Quantity = quantity,
+            IsMustHave = isMustHave
         });
 
         await db.SaveChangesAsync();
@@ -259,10 +270,11 @@ public sealed class ProjectService(
     public async Task UpdateItemAsync(
         Guid id,
         string name,
-        long estimatedAmount)
+        long unitEstimate,
+        int quantity = 1)
     {
         name = ValidateName(name, "Item");
-        ValidateEstimate(estimatedAmount);
+        var estimatedAmount = TotalEstimate(unitEstimate, quantity);
 
         await using var db = await dbFactory.CreateDbContextAsync();
 
@@ -271,6 +283,7 @@ public sealed class ProjectService(
 
         item.Name = name;
         item.EstimatedAmount = estimatedAmount;
+        item.Quantity = quantity;
 
         await db.SaveChangesAsync();
     }
@@ -288,6 +301,49 @@ public sealed class ProjectService(
 
         await db.SaveChangesAsync();
         await dbTransaction.CommitAsync();
+    }
+
+    public async Task SetMustHaveAsync(Guid id, bool isMustHave)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+
+        var item = await db.ProjectItems.FindAsync(id)
+            ?? throw new InvalidOperationException("Item not found.");
+
+        item.IsMustHave = isMustHave;
+        await db.SaveChangesAsync();
+    }
+
+    // ---------- Target date and savings ----------
+
+    public async Task SetTargetDateAsync(Guid projectId, DateTime? targetDate)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+
+        var project = await db.Projects.FindAsync(projectId)
+            ?? throw new InvalidOperationException("Project not found.");
+
+        project.TargetDate = targetDate?.Date;
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Adds to (or, with a negative amount, takes from) what is set aside
+    /// for the project. Never goes below zero.
+    /// </summary>
+    public async Task ChangeSavingsAsync(Guid projectId, long change)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+
+        var project = await db.Projects.FindAsync(projectId)
+            ?? throw new InvalidOperationException("Project not found.");
+
+        if (project.SavedAmount + change < 0)
+            throw new InvalidOperationException(
+                $"Only {Money.Format(project.SavedAmount)} is saved.");
+
+        project.SavedAmount += change;
+        await db.SaveChangesAsync();
     }
 
     public async Task<PurchaseTarget> GetPurchaseTargetAsync(Guid itemId)
@@ -541,6 +597,69 @@ public sealed class ProjectService(
             throw new ArgumentException(
                 "Estimated amount cannot be negative.");
     }
+
+    /// <summary>
+    /// How much to put aside each week (and month) from <paramref name="today"/>
+    /// to have <paramref name="stillNeeded"/> by <paramref name="targetDate"/>.
+    /// Null when nothing is needed or there is no target.
+    /// </summary>
+    public static SavingsPlan? PlanSavings(
+        long stillNeeded, DateTime? targetDate, DateTime today)
+    {
+        if (targetDate is not DateTime target || stillNeeded <= 0)
+            return null;
+
+        var days = (target.Date - today.Date).Days;
+
+        if (days <= 0)
+            return new SavingsPlan(stillNeeded, stillNeeded, 0, IsOverdue: true);
+
+        // Round up so the target is reached, never just missed.
+        var weeks = Math.Max(1, (int)Math.Ceiling(days / 7d));
+        var months = Math.Max(1, (int)Math.Ceiling(days / 30.44));
+
+        return new SavingsPlan(
+            (stillNeeded + weeks - 1) / weeks,
+            (stillNeeded + months - 1) / months,
+            days,
+            IsOverdue: false);
+    }
+
+    /// <summary>A group as a plain-text checklist to share (WhatsApp, SMS...).</summary>
+    public static string BuildShoppingList(string projectName, ProjectGroupDetail group)
+    {
+        var text = new System.Text.StringBuilder();
+        text.AppendLine($"{group.Name} ({projectName})");
+        text.AppendLine();
+
+        foreach (var item in group.Items)
+        {
+            var mark = item.IsBought ? "✅" : "⬜"; // ✅ / ⬜
+            var quantity = item.Quantity > 1 ? $" x{item.Quantity}" : string.Empty;
+            var must = item.IsMustHave && !item.IsBought ? " (must have)" : string.Empty;
+            var cost = item.IsBought
+                ? $"paid {Money.Format(item.Spent)}"
+                : $"about {Money.Format(item.Estimated)}";
+
+            text.AppendLine($"{mark} {item.Name}{quantity}{must} - {cost}");
+        }
+
+        var left = group.Items.Where(i => !i.IsBought).Sum(i => i.Estimated);
+        text.AppendLine();
+        text.Append($"Still to buy: about {Money.Format(left)}");
+
+        return text.ToString();
+    }
+
+    private static long TotalEstimate(long unitEstimate, int quantity)
+    {
+        ValidateEstimate(unitEstimate);
+
+        if (quantity < 1)
+            throw new ArgumentException("Quantity must be at least 1.");
+
+        return checked(unitEstimate * quantity);
+    }
 }
 
 public sealed record ChargeDetail(string Name, long Amount);
@@ -551,7 +670,9 @@ public sealed record ProjectSummary(
     long Estimated,
     long Spent,
     int ItemCount,
-    int BoughtCount);
+    int BoughtCount,
+    DateTime? TargetDate = null,
+    long Saved = 0);
 
 public sealed record ProjectItemDetail(
     Guid Id,
@@ -559,9 +680,14 @@ public sealed record ProjectItemDetail(
     long Estimated,
     long? Price,
     DateTime? PurchasedAt,
-    List<ChargeDetail> Charges)
+    List<ChargeDetail> Charges,
+    int Quantity = 1,
+    bool IsMustHave = false)
 {
     public bool IsBought => PurchasedAt.HasValue;
+
+    // Estimate for one; rounded down when it does not divide evenly.
+    public long UnitEstimate => Quantity > 1 ? Estimated / Quantity : Estimated;
 
     public long ChargesTotal => Charges.Sum(c => c.Amount);
 
@@ -577,7 +703,15 @@ public sealed record ProjectGroupDetail(
 public sealed record ProjectDetail(
     Guid Id,
     string Name,
-    List<ProjectGroupDetail> Groups);
+    List<ProjectGroupDetail> Groups,
+    DateTime? TargetDate = null,
+    long Saved = 0);
+
+public sealed record SavingsPlan(
+    long PerWeek,
+    long PerMonth,
+    int DaysLeft,
+    bool IsOverdue);
 
 public sealed record PurchaseTarget(
     Guid ItemId,

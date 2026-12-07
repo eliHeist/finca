@@ -26,6 +26,14 @@ public partial class ProjectDetailViewModel(
     private string differenceText = string.Empty;
 
     [ObservableProperty]
+    private string savingsText = string.Empty;
+
+    [ObservableProperty]
+    private string planText = string.Empty;
+
+    private ProjectDetail? _project;
+
+    [ObservableProperty]
     private bool isBusy;
 
     [ObservableProperty]
@@ -44,6 +52,7 @@ public partial class ProjectDetailViewModel(
             ErrorMessage = string.Empty;
 
             var project = await projectService.GetProjectAsync(ProjectId);
+            _project = project;
             var items = project.Groups.SelectMany(g => g.Items).ToList();
 
             ProjectName = project.Name;
@@ -63,6 +72,14 @@ public partial class ProjectDetailViewModel(
                     bought.Sum(i => i.Spent) -
                     bought.Sum(i => i.Estimated),
                     "on bought items");
+
+            var stillNeeded = Math.Max(0, items.Where(i => !i.IsBought).Sum(i => i.Estimated) - project.Saved);
+
+            SavingsText = project.Saved > 0
+                ? $"Saved {Money.Format(project.Saved)}  ·  {Money.Format(stillNeeded)} more needed"
+                : $"Nothing saved yet  ·  {Money.Format(stillNeeded)} needed";
+
+            PlanText = DescribePlan(project.TargetDate, stillNeeded);
 
             Groups.Clear();
 
@@ -88,11 +105,45 @@ public partial class ProjectDetailViewModel(
     public Task DeleteGroupAsync(Guid id) =>
         RunAsync(() => projectService.DeleteGroupAsync(id));
 
-    public Task AddItemAsync(Guid groupId, string name, long estimate) =>
-        RunAsync(() => projectService.CreateItemAsync(groupId, name, estimate));
+    public Task AddItemAsync(Guid groupId, string name, long unitEstimate, int quantity) =>
+        RunAsync(() => projectService.CreateItemAsync(groupId, name, unitEstimate, quantity));
 
-    public Task UpdateItemAsync(Guid id, string name, long estimate) =>
-        RunAsync(() => projectService.UpdateItemAsync(id, name, estimate));
+    public Task UpdateItemAsync(Guid id, string name, long unitEstimate, int quantity) =>
+        RunAsync(() => projectService.UpdateItemAsync(id, name, unitEstimate, quantity));
+
+    public Task SetMustHaveAsync(Guid id, bool isMustHave) =>
+        RunAsync(() => projectService.SetMustHaveAsync(id, isMustHave));
+
+    public Task SetTargetDateAsync(DateTime? date) =>
+        RunAsync(() => projectService.SetTargetDateAsync(ProjectId, date));
+
+    public Task ChangeSavingsAsync(long change) =>
+        RunAsync(() => projectService.ChangeSavingsAsync(ProjectId, change));
+
+    public DateTime? TargetDate => _project?.TargetDate;
+
+    public long Saved => _project?.Saved ?? 0;
+
+    /// <summary>The group as a checklist to share, or null if not loaded.</summary>
+    public string? GetShoppingList(Guid groupId) =>
+        _project?.Groups.FirstOrDefault(g => g.Id == groupId) is { } group
+            ? ProjectService.BuildShoppingList(_project.Name, group)
+            : null;
+
+    private static string DescribePlan(DateTime? targetDate, long stillNeeded)
+    {
+        if (targetDate is null)
+            return "Set a target date to see how much to save each week.";
+
+        var plan = ProjectService.PlanSavings(stillNeeded, targetDate, DateTime.Today);
+
+        return plan switch
+        {
+            null => $"Target {targetDate:dd MMM yyyy}  ·  fully covered",
+            { IsOverdue: true } => $"Target {targetDate:dd MMM yyyy} has passed",
+            _ => $"Target {targetDate:dd MMM yyyy}  ·  save {Money.Format(plan.PerWeek)} a week ({Money.Format(plan.PerMonth)} a month)"
+        };
+    }
 
     public Task DeleteItemAsync(Guid id) =>
         RunAsync(() => projectService.DeleteItemAsync(id));
@@ -167,10 +218,20 @@ public sealed class ItemRow(ProjectItemDetail item, Guid groupId)
 
     public long Estimated => item.Estimated;
 
+    public long UnitEstimate => item.UnitEstimate;
+
+    public int Quantity => item.Quantity;
+
+    public bool IsMustHave => item.IsMustHave;
+
     public bool IsBought => item.IsBought;
 
+    // "Must have  ·  3 x UGX 12,000 = UGX 36,000"
     public string EstimateText =>
-        $"Est. {Money.Format(item.Estimated)}";
+        (item.IsMustHave ? "Must have  ·  " : string.Empty) +
+        (item.Quantity > 1
+            ? $"Est. {item.Quantity} x {Money.Format(item.UnitEstimate)} = {Money.Format(item.Estimated)}"
+            : $"Est. {Money.Format(item.Estimated)}");
 
     public string StatusText => item.IsBought
         ? $"Bought {item.PurchasedAt:dd MMM yyyy}"

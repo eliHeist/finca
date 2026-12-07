@@ -118,6 +118,19 @@ public static class SchemaUpgrader
             CREATE INDEX IF NOT EXISTS "IX_RecurringEntries_NextDueDate"
                 ON "RecurringEntries" ("NextDueDate");
             """),
+
+        // 4: Project upgrades: target date and savings on projects, quantity
+        //    and must-have on items. EstimatedAmount stays the total, so
+        //    existing items (quantity 1) and all sums are unchanged.
+        (4, """
+            ALTER TABLE "Projects" ADD COLUMN "TargetDate" TEXT NULL;
+
+            ALTER TABLE "Projects" ADD COLUMN "SavedAmount" INTEGER NOT NULL DEFAULT 0;
+
+            ALTER TABLE "ProjectItems" ADD COLUMN "Quantity" INTEGER NOT NULL DEFAULT 1;
+
+            ALTER TABLE "ProjectItems" ADD COLUMN "IsMustHave" INTEGER NOT NULL DEFAULT 0;
+            """),
     ];
 
     public static int LatestVersion => Steps[^1].Version;

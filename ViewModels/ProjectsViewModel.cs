@@ -90,8 +90,9 @@ public sealed record ProjectRow(
         p.Name,
         $"Estimated {Money.Format(p.Estimated)}",
         $"Spent {Money.Format(p.Spent)}",
-        p.ItemCount == 0
+        (p.ItemCount == 0
             ? "No items yet"
-            : $"{p.BoughtCount} of {p.ItemCount} items bought",
+            : $"{p.BoughtCount} of {p.ItemCount} items bought") +
+        (p.TargetDate is DateTime target ? $"  ·  by {target:dd MMM yyyy}" : string.Empty),
         p.ItemCount == 0 ? 0 : (double)p.BoughtCount / p.ItemCount);
 }
