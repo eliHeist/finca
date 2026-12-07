@@ -5,12 +5,89 @@ namespace FinanceTracker.Pages;
 public partial class SettingsPage : ContentPage
 {
     private readonly BackupService _backupService;
+    private readonly RestoreService _restoreService;
 
-    public SettingsPage(BackupService backupService)
+    public SettingsPage(
+        BackupService backupService,
+        RestoreService restoreService)
     {
         InitializeComponent();
         _backupService = backupService;
+        _restoreService = restoreService;
         UpdateThemeButtons();
+    }
+
+    // ---------- Import ----------
+
+    private async void OnImportClicked(object? sender, EventArgs e)
+    {
+        FileResult? picked;
+
+        try
+        {
+            picked = await FilePicker.Default.PickAsync(new PickOptions
+            {
+                PickerTitle = "Choose an Arupiya .db backup"
+            });
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Import failed", ex.Message, "OK");
+            return;
+        }
+
+        if (picked is null)
+            return;
+
+        SetBackupBusy(true);
+
+        try
+        {
+            BackupPreview preview;
+
+            await using (var stream = await picked.OpenReadAsync())
+            {
+                preview = await _restoreService.PrepareAsync(stream);
+            }
+
+            var last = preview.LastTransaction is DateTime date
+                ? $", latest on {date:dd MMM yyyy}"
+                : string.Empty;
+
+            var source = preview.IsFromOldApp
+                ? "This backup is from the old Arupiya app. "
+                : string.Empty;
+
+            var confirmed = await DisplayAlertAsync(
+                "Import backup",
+                $"{source}It has {preview.TransactionCount} transaction(s){last}.\n\n" +
+                "Importing REPLACES all data in this app. A copy of your " +
+                "current data is kept on the phone first.",
+                "Import",
+                "Cancel");
+
+            if (!confirmed)
+                return;
+
+            await _restoreService.ImportAsync(preview);
+
+            await DisplayAlertAsync(
+                "Import complete",
+                "Your records have been imported.",
+                "OK");
+
+            // Rebuild the UI so every page loads the imported data.
+            if (Application.Current?.Windows.FirstOrDefault() is Window window)
+                window.Page = new AppShell();
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Import failed", ex.Message, "OK");
+        }
+        finally
+        {
+            SetBackupBusy(false);
+        }
     }
 
     // ---------- Backup ----------
@@ -56,6 +133,7 @@ public partial class SettingsPage : ContentPage
         ExportSqliteButton.IsEnabled = !busy;
         ExportJsonButton.IsEnabled = !busy;
         ExportCsvButton.IsEnabled = !busy;
+        ImportButton.IsEnabled = !busy;
         BackupIndicator.IsVisible = busy;
         BackupIndicator.IsRunning = busy;
     }

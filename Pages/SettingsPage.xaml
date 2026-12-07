@@ -327,6 +327,25 @@
                                 HeightRequest="46" />
                         </Grid>
 
+                        <Button
+                            x:Name="ImportButton"
+                            Text="Import backup (.db)"
+                            Clicked="OnImportClicked"
+                            BackgroundColor="{DynamicResource Surface}"
+                            TextColor="{DynamicResource Accent}"
+                            BorderColor="{DynamicResource Border}"
+                            BorderWidth="1"
+                            FontSize="14"
+                            FontAttributes="Bold"
+                            CornerRadius="12"
+                            HeightRequest="46" />
+
+                        <Label
+                            Text="Import a .db backup from this app or from the old Arupiya app. It replaces the data in this app."
+                            FontSize="12"
+                            TextColor="{DynamicResource TextMuted}"
+                            LineBreakMode="WordWrap" />
+
                         <ActivityIndicator
                             x:Name="BackupIndicator"
                             IsVisible="False"

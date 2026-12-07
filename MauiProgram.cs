@@ -71,6 +71,7 @@ public static class MauiProgram
         builder.Services.AddTransient<PurchaseItemViewModel>();
         builder.Services.AddTransient<PurchaseItemPage>();
         builder.Services.AddTransient<BackupService>();
+        builder.Services.AddTransient<RestoreService>();
         builder.Services.AddTransient<SettingsPage>();
 
         return builder.Build();
