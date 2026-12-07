@@ -25,7 +25,7 @@
                     VerticalOptions="Center">
 
                     <Image
-                        Source="icons/expense.svg"
+                        Source="icons/expense.png"
                         WidthRequest="26"
                         HeightRequest="26"
                         HorizontalOptions="Center"
@@ -196,7 +196,7 @@
                             VerticalOptions="Center">
 
                             <Image
-                                Source="icons/building.svg"
+                                Source="icons/building.png"
                                 WidthRequest="22"
                                 HeightRequest="22"
                                 HorizontalOptions="Center"

@@ -108,7 +108,7 @@
                         HorizontalOptions="Center">
 
                         <Image
-                            Source="icons/tags.svg"
+                            Source="icons/tags.png"
                             WidthRequest="30"
                             HeightRequest="30"
                             HorizontalOptions="Center"
@@ -157,7 +157,7 @@
                                     VerticalOptions="Center">
             
                                     <Image
-                                        Source="icons/tags.svg"
+                                        Source="icons/tags.png"
                                         WidthRequest="23"
                                         HeightRequest="23"
                                         HorizontalOptions="Center"

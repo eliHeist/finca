@@ -100,7 +100,7 @@
                         HorizontalOptions="Center">
 
                         <Image
-                            Source="icons/building.svg"
+                            Source="icons/building.png"
                             WidthRequest="30"
                             HeightRequest="30"
                             HorizontalOptions="Center"
@@ -147,7 +147,7 @@
                                 VerticalOptions="Center">
             
                                 <Image
-                                    Source="icons/building.svg"
+                                    Source="icons/building.png"
                                     WidthRequest="23"
                                     HeightRequest="23"
                                     HorizontalOptions="Center"

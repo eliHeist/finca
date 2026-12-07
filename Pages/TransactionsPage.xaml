@@ -33,7 +33,7 @@
                 </Border.StrokeShape>
 
                 <Image
-                    Source="icons/chevron_left.svg"
+                    Source="icons/chevron_left.png"
                     WidthRequest="20"
                     HeightRequest="20"
                     HorizontalOptions="Center"
@@ -84,7 +84,7 @@
                     VerticalOptions="Center">
 
                     <Image
-                        Source="icons/wallet.svg"
+                        Source="icons/wallet.png"
                         WidthRequest="48"
                         HeightRequest="48"
                         HorizontalOptions="Center" />
@@ -117,7 +117,56 @@
                             <RoundRectangle CornerRadius="18" />
                         </Border.StrokeShape>
 
+                        <Grid ColumnDefinitions="Auto,*"
+                              ColumnSpacing="14">
+
+                        <!-- Type icon: income, expense or externally funded -->
+                        <Border WidthRequest="42"
+                                HeightRequest="42"
+                                BackgroundColor="{DynamicResource SuccessTint}"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 13"
+                                VerticalOptions="Start">
+
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border"
+                                             Binding="{Binding Kind}"
+                                             Value="Expense">
+                                    <Setter Property="BackgroundColor"
+                                            Value="{DynamicResource AccentTint}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Border"
+                                             Binding="{Binding IsExternallyFunded}"
+                                             Value="True">
+                                    <Setter Property="BackgroundColor"
+                                            Value="{DynamicResource WarningTint}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+
+                            <Image Source="icons/income.png"
+                                   WidthRequest="20"
+                                   HeightRequest="20"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center">
+                                <Image.Triggers>
+                                    <DataTrigger TargetType="Image"
+                                                 Binding="{Binding Kind}"
+                                                 Value="Expense">
+                                        <Setter Property="Source"
+                                                Value="icons/expense.png" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Image"
+                                                 Binding="{Binding IsExternallyFunded}"
+                                                 Value="True">
+                                        <Setter Property="Source"
+                                                Value="icons/building.png" />
+                                    </DataTrigger>
+                                </Image.Triggers>
+                            </Image>
+                        </Border>
+
                         <Grid
+                            Grid.Column="1"
                             ColumnDefinitions="*,Auto"
                             RowDefinitions="Auto,Auto,Auto"
                             ColumnSpacing="12"
@@ -204,6 +253,7 @@
                                 TextColor="{DynamicResource TextMuted}"
                                 LineBreakMode="TailTruncation" />
 
+                        </Grid>
                         </Grid>
                     </Border>
                 </DataTemplate>

@@ -95,11 +95,19 @@
             <!-- Other charges -->
             <VerticalStackLayout Spacing="10">
                 <Grid ColumnDefinitions="*,Auto">
-                    <Label Text="Other charges"
-                           FontSize="14"
-                           FontAttributes="Bold"
-                           TextColor="{DynamicResource TextPrimary}"
-                           VerticalOptions="Center" />
+                    <HorizontalStackLayout Spacing="8"
+                                           VerticalOptions="Center">
+                        <Image Source="icons/truck.png"
+                               WidthRequest="18"
+                               HeightRequest="18"
+                               VerticalOptions="Center" />
+
+                        <Label Text="Other charges"
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource TextPrimary}"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
 
                     <Button Grid.Column="1"
                             Text="+ Add charge"

@@ -280,7 +280,9 @@
                 <Grid ColumnDefinitions="*,*"
                       ColumnSpacing="12">
 
-                    <Button Text="+  Add income"
+                    <Button Text="Add income"
+                            ImageSource="icons/plus.png"
+                            ContentLayout="Left,8"
                             Clicked="OnAddIncomeClicked"
                             BackgroundColor="{DynamicResource Accent}"
                             TextColor="{StaticResource White}"
@@ -291,7 +293,9 @@
                             Padding="10,0" />
 
                     <Button Grid.Column="1"
-                            Text="−  Add expense"
+                            Text="Add expense"
+                            ImageSource="icons/minus.png"
+                            ContentLayout="Left,8"
                             Clicked="OnAddExpenseClicked"
                             BackgroundColor="{DynamicResource Surface}"
                             TextColor="{DynamicResource TextPrimary}"

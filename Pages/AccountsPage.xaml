@@ -67,7 +67,7 @@
                                      HorizontalOptions="Center"
                                      VerticalOptions="Center">
 
-                    <Image Source="icons/wallet.svg"
+                    <Image Source="icons/wallet.png"
                            WidthRequest="48"
                            HeightRequest="48"
                            HorizontalOptions="Center"

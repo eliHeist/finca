@@ -215,7 +215,7 @@
                             VerticalOptions="Center">
 
                             <Image
-                                Source="icons/income.svg"
+                                Source="icons/income.png"
                                 WidthRequest="21"
                                 HeightRequest="21"
                                 HorizontalOptions="Center"
@@ -264,7 +264,7 @@
                             VerticalOptions="Center">
 
                             <Image
-                                Source="icons/expense.svg"
+                                Source="icons/expense.png"
                                 WidthRequest="21"
                                 HeightRequest="21"
                                 HorizontalOptions="Center"
@@ -313,7 +313,7 @@
                             VerticalOptions="Center">
 
                             <Image
-                                Source="icons/building.svg"
+                                Source="icons/building.png"
                                 WidthRequest="21"
                                 HeightRequest="21"
                                 HorizontalOptions="Center"
@@ -596,7 +596,7 @@
                             HorizontalOptions="Center">
 
                             <Image
-                                Source="icons/building.svg"
+                                Source="icons/building.png"
                                 WidthRequest="30"
                                 HeightRequest="30"
                                 HorizontalOptions="Center" />
@@ -641,7 +641,7 @@
                                     VerticalOptions="Center">
 
                                     <Image
-                                        Source="icons/building.svg"
+                                        Source="icons/building.png"
                                         WidthRequest="21"
                                         HeightRequest="21"
                                         HorizontalOptions="Center"

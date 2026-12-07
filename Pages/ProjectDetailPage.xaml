@@ -230,19 +230,28 @@
                                 StrokeShape="RoundRectangle 8"
                                 VerticalOptions="Start">
 
-                            <Label Text="{Binding StatusText}"
-                                   FontSize="11"
-                                   FontAttributes="Bold"
-                                   TextColor="{DynamicResource TextMuted}">
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label"
-                                                 Binding="{Binding IsBought}"
-                                                 Value="True">
-                                        <Setter Property="TextColor"
-                                                Value="{DynamicResource Success}" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
+                            <HorizontalStackLayout Spacing="4">
+                                <Image Source="icons/circle_check.png"
+                                       IsVisible="{Binding IsBought}"
+                                       WidthRequest="13"
+                                       HeightRequest="13"
+                                       VerticalOptions="Center" />
+
+                                <Label Text="{Binding StatusText}"
+                                       FontSize="11"
+                                       FontAttributes="Bold"
+                                       TextColor="{DynamicResource TextMuted}"
+                                       VerticalOptions="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label"
+                                                     Binding="{Binding IsBought}"
+                                                     Value="True">
+                                            <Setter Property="TextColor"
+                                                    Value="{DynamicResource Success}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </HorizontalStackLayout>
 
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border"
