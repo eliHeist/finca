@@ -10,7 +10,14 @@ public sealed class DatabaseInitializer(
     {
         await using var db = await dbFactory.CreateDbContextAsync();
 
-        await db.Database.EnsureCreatedAsync();
+        var created = await db.Database.EnsureCreatedAsync();
+
+        // A new database already matches the current model; an existing
+        // one may predate later schema/data changes and needs upgrading.
+        if (created)
+            await SchemaUpgrader.StampLatestAsync(db);
+        else
+            await SchemaUpgrader.UpgradeAsync(db);
 
         if (await db.Accounts.AnyAsync())
             return;

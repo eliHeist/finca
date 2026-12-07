@@ -1,0 +1,49 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+**Arupiya** (project/namespace `FinanceTracker`) — an offline-first Android personal finance tracker built with .NET MAUI (net10.0, Android-only target), EF Core + SQLite, CommunityToolkit.Mvvm and CommunityToolkit.Maui. Currency is UGX, stored as whole shillings in `long` fields (never decimals).
+
+`screens.md` is the functional spec for every screen and the financial domain rules (section 12). Read it before changing financial logic or redesigning a screen.
+
+## Commands
+
+There are no test projects and no linter configured. Verify changes by building:
+
+```powershell
+dotnet build -f net10.0-android
+```
+
+Release APKs (from README):
+
+```powershell
+# beta (installs side-by-side with production)
+dotnet publish -f net10.0-android -c Release -p:AndroidPackageFormat=apk -p:AndroidFastDeploymentEnabled=false -p:RuntimeIdentifiers=android-arm64 -p:ApplicationID=com.dakdot.financetracker.beta "-p:ApplicationTitle=Arupiya Beta"
+# production
+dotnet publish -f net10.0-android -c Release -p:AndroidPackageFormat=apk -p:AndroidFastDeploymentEnabled=false -p:ApplicationID=com.dakdot.financetracker -p:ApplicationTitle="Arupiya"
+```
+
+App id, title, display version and icon live in `AppIdentity.props` (imported by the csproj). Bump `ApplicationDisplayVersion` there for releases. A `beta` branch exists for pre-release work and is merged into `main`.
+
+## Architecture
+
+**Layering:** `Pages/` (XAML + thin code-behind, navigation and dialogs only) → `ViewModels/` (`ObservableObject` with `[ObservableProperty]`/`[RelayCommand]`, formatting, form validation) → `Services/` (all DB access and financial rules) → `Data/FinanceDbContext`. Everything is registered in `MauiProgram.cs`; pages and view models are transient and resolved by Shell via DI, so any new page/VM/service must be registered there. Services take `IDbContextFactory<FinanceDbContext>` and create a short-lived context per call.
+
+**Startup:** `App.CreateWindow` shows a loading page, runs `DatabaseInitializer` (`EnsureCreatedAsync` + creates the Personal/External accounts and a default organization on first run) and `DefaultDataSeeder` (default categories), then swaps in `AppShell`. The DB file is `ft.db` in `FileSystem.AppDataDirectory`.
+
+**Schema changes:** there are no EF migrations — the schema comes from `EnsureCreated`, which does nothing on an existing database. Any model change that alters tables/columns (or needs a data fix) must also get a new numbered raw-SQL step appended to `Data/SchemaUpgrader.cs`. `DatabaseInitializer` stamps a new DB with the latest version and runs pending steps on an existing DB, tracking progress in SQLite `PRAGMA user_version`. Never edit or reorder a shipped step.
+
+**Navigation:** `AppShell.xaml` has a 3-tab `TabBar` (Home, Reports, Settings). Other pages (Income, Expense, Transactions, Accounts, Organizations, Categories) are pushed routes registered in `AppShell.xaml.cs` and reached via `Shell.Current.GoToAsync(nameof(XPage))`; Settings links to the management pages. Pages reload data in `OnAppearing`.
+
+**Domain model (the non-obvious part):**
+- Exactly two accounts: `AccountType.Personal` and `AccountType.External`. Services look them up by type + `IsActive`, not by id.
+- An externally funded expense is written as **two linked rows** in one DB transaction (`TransactionService.RecordExpenseAsync`): an Expense from the External account with `OrganizationId`, plus an Income row with `IsExternalFundingOffset = true`, linked both ways via `RelatedTransactionId`. Deleting the expense must delete its offset atomically; offsets are never shown or deleted directly.
+- Every query computing totals or listing transactions must filter `IsPosted` and exclude `IsExternalFundingOffset` from income. `ReportService` is the single source of truth for summary figures (genuine income, personal/external expenses, total funds, personal net, per-organization and per-category breakdowns); `HomeViewModel` reuses it for the current month. `DashboardService` provides transaction lists for Home and Transactions.
+- Report date ranges are start-inclusive, end-exclusive (`endDate.Date.AddDays(1)`) on `OccurredAt`.
+- Categories, organizations and accounts are deactivated (`IsActive`), never hard-deleted. New-entry forms show only active items; reports include inactive ones.
+- Transactions are corrected by delete + re-enter. `UpdateExpenseAsync`/`UpdateIncomeAsync` exist in `TransactionService` but are not wired to any UI — don't add editing unless asked.
+- `TransactionKind` has Transfer/Allowance/Settlement/Adjustment, and `LedgerEntry`/`AllowancePolicy` tables exist, but none are used yet; only Income/Expense are supported.
+
+**UI conventions:** colors and styles are resources in `Resources/Styles/Colors.xaml` and `Styles.xaml` (e.g. `PageBackground`, `Surface`, `Accent`, `TextPrimary`, `Error`, `ErrorBg`). Icons are SVGs under `Resources/Images/icons/` referenced as `icons/<name>.png`. Reusable action sheets use `Pages/OptionsPopup` (CommunityToolkit `Popup<string>` returning the chosen option key). Money is displayed as `UGX {amount:N0}` with invariant culture.

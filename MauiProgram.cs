@@ -45,7 +45,6 @@ public static class MauiProgram
         builder.Services.AddTransient<AccountsViewModel>();
         builder.Services.AddTransient<AccountsPage>();
         builder.Services.AddTransient<TransactionService>();
-        builder.Services.AddSingleton<AccountDataUpgrade>();
         builder.Services.AddTransient<ExpenseViewModel>();
         builder.Services.AddTransient<ExpensePage>();
         builder.Services.AddTransient<IncomeViewModel>();

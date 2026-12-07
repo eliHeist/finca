@@ -85,6 +85,8 @@ public partial class ExpenseViewModel(
             return;
         }
 
+        var saved = false;
+
         try
         {
             IsBusy = true;
@@ -104,6 +106,7 @@ public partial class ExpenseViewModel(
             OccurredAt = DateTime.Today;
             IsExternallyFunded = false;
             StatusMessage = "Expense saved successfully.";
+            saved = true;
         }
         catch (Exception ex)
         {
@@ -112,7 +115,10 @@ public partial class ExpenseViewModel(
         finally
         {
             IsBusy = false;
-            await Shell.Current.GoToAsync("//HomePage");
         }
+
+        // Stay on the form after a failure so the error stays visible.
+        if (saved)
+            await Shell.Current.GoToAsync("//HomePage");
     }
 }

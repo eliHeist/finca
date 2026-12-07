@@ -69,6 +69,8 @@ public partial class IncomeViewModel(
             return;
         }
 
+        var saved = false;
+
         try
         {
             IsBusy = true;
@@ -83,6 +85,7 @@ public partial class IncomeViewModel(
             Description = string.Empty;
             OccurredAt = DateTime.Today;
             StatusMessage = "Income saved successfully.";
+            saved = true;
         }
         catch (Exception ex)
         {
@@ -91,7 +94,10 @@ public partial class IncomeViewModel(
         finally
         {
             IsBusy = false;
-            await Shell.Current.GoToAsync("//HomePage");
         }
+
+        // Stay on the form after a failure so the error stays visible.
+        if (saved)
+            await Shell.Current.GoToAsync("//HomePage");
     }
 }
