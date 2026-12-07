@@ -64,3 +64,6 @@ $RECYCLE.BIN/
 *.log
 *.etl
 *.dump
+## Signing keys (never commit)
+*.keystore
+*.jks
