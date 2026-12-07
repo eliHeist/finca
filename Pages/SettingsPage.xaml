@@ -485,6 +485,99 @@
                     </Grid>
                 </Border>
             </VerticalStackLayout>
+
+            <!-- Google Drive section -->
+            <VerticalStackLayout x:Name="DriveSection" Spacing="12">
+
+                <Label
+                    Text="GOOGLE DRIVE"
+                    FontSize="12"
+                    FontAttributes="Bold"
+                    TextColor="{DynamicResource TextMuted}" />
+
+                <Border
+                    Padding="16"
+                    BackgroundColor="{DynamicResource Surface}"
+                    Stroke="{DynamicResource Border}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16">
+
+                    <VerticalStackLayout Spacing="12">
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label
+                                Text="Drive backup"
+                                FontSize="16"
+                                FontAttributes="Bold"
+                                TextColor="{DynamicResource TextPrimary}" />
+
+                            <Label
+                                x:Name="DriveStatus"
+                                FontSize="12"
+                                TextColor="{DynamicResource TextMuted}"
+                                LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+
+                        <Button
+                            x:Name="DriveBackupButton"
+                            Text="Back up now"
+                            Clicked="OnDriveBackupClicked"
+                            BackgroundColor="{DynamicResource Accent}"
+                            TextColor="White"
+                            FontSize="14"
+                            FontAttributes="Bold"
+                            CornerRadius="12"
+                            HeightRequest="46" />
+
+                        <Button
+                            x:Name="DriveRestoreButton"
+                            Text="Restore from Drive"
+                            Clicked="OnDriveRestoreClicked"
+                            BackgroundColor="{DynamicResource Surface}"
+                            TextColor="{DynamicResource Accent}"
+                            BorderColor="{DynamicResource Border}"
+                            BorderWidth="1"
+                            FontSize="14"
+                            FontAttributes="Bold"
+                            CornerRadius="12"
+                            HeightRequest="46" />
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                <Label
+                                    Text="Back up every week"
+                                    FontSize="14"
+                                    TextColor="{DynamicResource TextPrimary}" />
+                                <Label
+                                    Text="When the app opens and the last backup is over 7 days old."
+                                    FontSize="12"
+                                    TextColor="{DynamicResource TextMuted}"
+                                    LineBreakMode="WordWrap" />
+                            </VerticalStackLayout>
+
+                            <Switch
+                                x:Name="DriveWeeklySwitch"
+                                Grid.Column="1"
+                                VerticalOptions="Center"
+                                OnColor="{DynamicResource Accent}"
+                                Toggled="OnDriveWeeklyToggled" />
+                        </Grid>
+
+                        <ActivityIndicator
+                            x:Name="DriveIndicator"
+                            IsVisible="False"
+                            IsRunning="False"
+                            Color="{DynamicResource Accent}" />
+
+                        <Label
+                            Text="Backups go to a private app folder in your own Google Drive that only Arupiya can see. The newest 5 are kept, with receipt photos."
+                            FontSize="12"
+                            TextColor="{DynamicResource TextMuted}"
+                            LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
             <!-- Backup section -->
             <VerticalStackLayout Spacing="12">
 

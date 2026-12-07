@@ -20,8 +20,15 @@ internal static class BiometricUnlock
         if (OperatingSystem.IsAndroidVersionAtLeast(29))
         {
             var manager = (BiometricManager?)context.GetSystemService(global::Android.Content.Context.BiometricService);
+            if (manager is null)
+                return false;
+
             // 0 is BIOMETRIC_SUCCESS: enrolled and ready.
-            return manager is not null && (int)manager.CanAuthenticate() == 0;
+            var status = OperatingSystem.IsAndroidVersionAtLeast(30)
+                ? manager.CanAuthenticate((int)BiometricManagerAuthenticators.BiometricWeak)
+                : manager.CanAuthenticate();
+
+            return (int)status == 0;
         }
 
         var packages = context.PackageManager;

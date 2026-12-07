@@ -89,6 +89,7 @@ public static class MauiProgram
         builder.Services.AddTransient<ReceiptService>();
         builder.Services.AddTransient<BackupService>();
         builder.Services.AddTransient<RestoreService>();
+        builder.Services.AddTransient<DriveBackupService>();
         builder.Services.AddTransient<SettingsPage>();
 
         return builder.Build();

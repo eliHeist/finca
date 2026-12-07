@@ -10,6 +10,7 @@ public partial class App : Application
     private readonly DefaultDataSeeder _defaultDataSeeder;
     private readonly AppLockService _appLock;
     private readonly ReceiptService _receipts;
+    private readonly DriveBackupService _driveBackup;
 
     public const string QuickAddExpense = "add_expense";
     public const string QuickAddIncome = "add_income";
@@ -24,7 +25,8 @@ public partial class App : Application
         DatabaseInitializer databaseInitializer,
         DefaultDataSeeder defaultDataSeeder,
         AppLockService appLock,
-        ReceiptService receipts)
+        ReceiptService receipts,
+        DriveBackupService driveBackup)
     {
         InitializeComponent();
 
@@ -32,6 +34,7 @@ public partial class App : Application
         _defaultDataSeeder = defaultDataSeeder;
         _appLock = appLock;
         _receipts = receipts;
+        _driveBackup = driveBackup;
     }
 
     protected override Window CreateWindow(
@@ -155,6 +158,14 @@ public partial class App : Application
                 window.Page = new AppShell();
                 await RunPendingQuickActionAsync();
             }
+
+            // Weekly Google Drive backup, if turned on. Silent and best effort;
+            // waits a little so it does not slow down opening the app.
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(TimeSpan.FromSeconds(10));
+                await _driveBackup.BackupIfDueAsync();
+            });
         }
         catch (Exception ex)
         {

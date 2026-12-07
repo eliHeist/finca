@@ -17,6 +17,15 @@ public class MainActivity : MauiAppCompatActivity
         AppModel.Platform.OnResume(this);
     }
 
+    // Google's consent screen for Drive backups reports back here.
+    protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
+    {
+        base.OnActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == FinanceTracker.Services.GoogleDriveAuth.ConsentRequestCode)
+            FinanceTracker.Services.GoogleDriveAuth.OnConsentResult(this, resultCode, data);
+    }
+
     protected override void OnNewIntent(Intent? intent)
     {
         base.OnNewIntent(intent);

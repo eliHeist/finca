@@ -1,0 +1,118 @@
+# Builds a signed APK when a version tag is pushed and attaches it to a
+# GitHub Release.
+#   v1.14.0          -> Arupiya (com.dakdot.arupiya), normal release
+#   v1.14.0-beta.1   -> Arupiya Beta (com.dakdot.arupiya.beta), pre-release
+#
+# Needs repository secrets: ARUPIYA_KEYSTORE_BASE64, ARUPIYA_STORE_PASS,
+# ARUPIYA_KEY_PASS, ARUPIYA_KEY_ALIAS. Only tag pushes run it, never pull
+# requests, so forks can't reach the secrets.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: '17'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Work out the version and identity
+        id: meta
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#v}"              # 1.14.0-beta.1
+          display="${version%%-*}"        # 1.14.0
+          if [[ ! "$display" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "::error::Tag '$tag' must look like v1.14.0 or v1.14.0-beta.1"
+            exit 1
+          fi
+          # versionCode must only ever go up; the run number does.
+          code=$((100 + GITHUB_RUN_NUMBER))
+          if [[ "$tag" == *-beta* ]]; then
+            echo "app_id=com.dakdot.arupiya.beta" >> "$GITHUB_OUTPUT"
+            echo "title=Arupiya Beta"             >> "$GITHUB_OUTPUT"
+            echo "rids=-p:RuntimeIdentifiers=android-arm64" >> "$GITHUB_OUTPUT"
+            echo "prerelease=--prerelease"        >> "$GITHUB_OUTPUT"
+            echo "apk=Arupiya-Beta-$version.apk"  >> "$GITHUB_OUTPUT"
+          else
+            echo "app_id=com.dakdot.arupiya"      >> "$GITHUB_OUTPUT"
+            echo "title=Arupiya"                  >> "$GITHUB_OUTPUT"
+            echo "rids="                          >> "$GITHUB_OUTPUT"
+            echo "prerelease="                    >> "$GITHUB_OUTPUT"
+            echo "apk=Arupiya-$version.apk"       >> "$GITHUB_OUTPUT"
+          fi
+          echo "display=$display" >> "$GITHUB_OUTPUT"
+          echo "code=$code"       >> "$GITHUB_OUTPUT"
+
+      - name: Run tests
+        run: dotnet test tests/FinanceTracker.Tests
+
+      - name: Install the MAUI Android workload
+        run: dotnet workload install maui-android
+
+      - name: Restore the signing key
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ARUPIYA_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret ARUPIYA_KEYSTORE_BASE64 is not set"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/arupiya.keystore"
+
+      - name: Build the signed APK
+        shell: bash
+        env:
+          ARUPIYA_STORE_PASS: ${{ secrets.ARUPIYA_STORE_PASS }}
+          ARUPIYA_KEY_PASS: ${{ secrets.ARUPIYA_KEY_PASS }}
+          KEY_ALIAS: ${{ secrets.ARUPIYA_KEY_ALIAS }}
+        run: |
+          dotnet publish FinanceTracker.csproj -f net10.0-android -c Release \
+            -p:AndroidPackageFormat=apk \
+            -p:AndroidFastDeploymentEnabled=false \
+            ${{ steps.meta.outputs.rids }} \
+            "-p:ApplicationId=${{ steps.meta.outputs.app_id }}" \
+            "-p:ApplicationTitle=${{ steps.meta.outputs.title }}" \
+            "-p:ApplicationDisplayVersion=${{ steps.meta.outputs.display }}" \
+            "-p:ApplicationVersion=${{ steps.meta.outputs.code }}" \
+            -p:AndroidKeyStore=true \
+            "-p:AndroidSigningKeyStore=$RUNNER_TEMP/arupiya.keystore" \
+            "-p:AndroidSigningKeyAlias=$KEY_ALIAS" \
+            -p:AndroidSigningStorePass=env:ARUPIYA_STORE_PASS \
+            -p:AndroidSigningKeyPass=env:ARUPIYA_KEY_PASS \
+            -o publish
+          signed=$(ls publish/*-Signed.apk | head -n 1)
+          mv "$signed" "publish/${{ steps.meta.outputs.apk }}"
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/arupiya.keystore"
+
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "publish/${{ steps.meta.outputs.apk }}" \
+            --title "${{ steps.meta.outputs.title }} ${GITHUB_REF_NAME#v}" \
+            --generate-notes ${{ steps.meta.outputs.prerelease }}

@@ -8,18 +8,23 @@ public partial class SettingsPage : ContentPage
     private readonly BackupService _backupService;
     private readonly RestoreService _restoreService;
     private readonly AppLockService _appLock;
+    private readonly DriveBackupService _driveBackup;
+    private bool _loadingDrive;
 
     public SettingsPage(
         BackupService backupService,
         RestoreService restoreService,
-        AppLockService appLock)
+        AppLockService appLock,
+        DriveBackupService driveBackup)
     {
         InitializeComponent();
         _backupService = backupService;
         _restoreService = restoreService;
         _appLock = appLock;
+        _driveBackup = driveBackup;
         UpdateThemeButtons();
         UpdateAppLockStatus();
+        LoadDriveSettings();
     }
 
     // ---------- App lock ----------
@@ -146,6 +151,144 @@ public partial class SettingsPage : ContentPage
         }
 
         return pin;
+    }
+
+    // ---------- Google Drive ----------
+
+    private void LoadDriveSettings()
+    {
+        DriveSection.IsVisible = DriveBackupService.IsSupported;
+
+        _loadingDrive = true;
+        DriveWeeklySwitch.IsToggled = DriveBackupService.WeeklyEnabled;
+        _loadingDrive = false;
+
+        UpdateDriveStatus();
+    }
+
+    private void UpdateDriveStatus()
+    {
+        DriveStatus.Text = DriveBackupService.LastBackupUtc is DateTime last
+            ? $"Last backup: {last.ToLocalTime():dd MMM yyyy, HH:mm}"
+            : "No backup from this phone yet.";
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        // The weekly backup may have run since the page was built.
+        UpdateDriveStatus();
+    }
+
+    private async void OnDriveBackupClicked(object? sender, EventArgs e)
+    {
+        SetDriveBusy(true);
+
+        try
+        {
+            if (await _driveBackup.BackupAsync(interactive: true))
+            {
+                UpdateDriveStatus();
+                await DisplayAlertAsync("Google Drive", "Backup saved to your Google Drive.", "OK");
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Drive backup failed", ex.Message, "OK");
+        }
+        finally
+        {
+            SetDriveBusy(false);
+        }
+    }
+
+    private async void OnDriveRestoreClicked(object? sender, EventArgs e)
+    {
+        SetDriveBusy(true);
+
+        try
+        {
+            var backups = await _driveBackup.GetBackupsAsync(interactive: true);
+
+            if (backups is null)
+                return;
+
+            if (backups.Count == 0)
+            {
+                await DisplayAlertAsync("Google Drive", "There are no Arupiya backups in this Google account.", "OK");
+                return;
+            }
+
+            var options = backups
+                .Select(b => new PopupOption(
+                    b.Id,
+                    $"{b.CreatedAt:dd MMM yyyy, HH:mm}  ({b.SizeBytes / 1024.0 / 1024.0:0.0} MB)"))
+                .ToList();
+
+            var choice = await this.ShowPopupAsync<string>(
+                new OptionsPopup("Restore which backup?", options));
+
+            if (backups.FirstOrDefault(b => b.Id == choice.Result) is not DriveBackup backup)
+                return;
+
+            var restore = await _driveBackup.PrepareRestoreAsync(backup);
+            var preview = restore.Preview;
+
+            var last = preview.LastTransaction is DateTime date
+                ? $", latest on {date:dd MMM yyyy}"
+                : string.Empty;
+
+            var photos = restore.ReceiptCount > 0
+                ? $" and {restore.ReceiptCount} receipt photo(s)"
+                : string.Empty;
+
+            var confirmed = await DisplayAlertAsync(
+                "Restore from Drive",
+                $"This backup has {preview.TransactionCount} transaction(s){last}{photos}.\n\n" +
+                "Restoring REPLACES all data in this app. A copy of your " +
+                "current data is kept on the phone first.",
+                "Restore",
+                "Cancel");
+
+            if (!confirmed)
+                return;
+
+            await _driveBackup.CompleteRestoreAsync(restore);
+
+            await DisplayAlertAsync("Restore complete", "Your records have been restored.", "OK");
+
+            // Rebuild the UI so every page loads the restored data.
+            if (Application.Current?.Windows.FirstOrDefault() is Window window)
+                window.Page = new AppShell();
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Drive restore failed", ex.Message, "OK");
+        }
+        finally
+        {
+            SetDriveBusy(false);
+        }
+    }
+
+    private void OnDriveWeeklyToggled(object? sender, ToggledEventArgs e)
+    {
+        if (_loadingDrive)
+            return;
+
+        DriveBackupService.WeeklyEnabled = e.Value;
+
+        // Sign in now, so the silent weekly backup can run later.
+        if (e.Value && DriveBackupService.LastBackupUtc is null)
+            OnDriveBackupClicked(sender, EventArgs.Empty);
+    }
+
+    private void SetDriveBusy(bool busy)
+    {
+        DriveBackupButton.IsEnabled = !busy;
+        DriveRestoreButton.IsEnabled = !busy;
+        DriveIndicator.IsVisible = busy;
+        DriveIndicator.IsRunning = busy;
     }
 
     // ---------- Import ----------

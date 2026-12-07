@@ -15,7 +15,7 @@
 		<Compile Include="..\..\Models\**\*.cs" Link="App\Models\%(RecursiveDir)%(Filename)%(Extension)" />
 		<Compile Include="..\..\Data\**\*.cs" Link="App\Data\%(RecursiveDir)%(Filename)%(Extension)" />
 		<Compile Include="..\..\Services\**\*.cs" Link="App\Services\%(RecursiveDir)%(Filename)%(Extension)"
-		         Exclude="..\..\Services\BackupService.cs;..\..\Services\RestoreService.cs;..\..\Services\ThemeService.cs;..\..\Services\ReportPdfService.cs;..\..\Services\AppLockService.cs;..\..\Services\ReceiptService.cs" />
+		         Exclude="..\..\Services\BackupService.cs;..\..\Services\RestoreService.cs;..\..\Services\ThemeService.cs;..\..\Services\ReportPdfService.cs;..\..\Services\AppLockService.cs;..\..\Services\ReceiptService.cs;..\..\Services\DriveBackupService.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
