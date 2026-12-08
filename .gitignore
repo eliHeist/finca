@@ -71,3 +71,6 @@ $RECYCLE.BIN/
 ## Test project build output
 tests/**/[Bb]in/
 tests/**/[Oo]bj/
+
+# Local signed APKs (scripts/publish-local.ps1)
+artifacts/
