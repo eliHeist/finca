@@ -5,6 +5,7 @@
 #
 #   .\scripts\publish-local.ps1 -Version 1.14.0 -VersionCode 100 -Beta
 #   .\scripts\publish-local.ps1 -Version 1.14.0 -VersionCode 101
+#   .\scripts\publish-local.ps1 -Version 1.14.0 -VersionCode 101 -Arm64Only
 #
 # VersionCode must go up with every release of the same app id (Android
 # refuses to install an "update" with a lower one). CI uses 100 + the
@@ -13,6 +14,9 @@ param(
     [Parameter(Mandatory)] [string] $Version,
     [Parameter(Mandatory)] [int] $VersionCode,
     [switch] $Beta,
+    # Production builds every ABI by default; this keeps it to 64-bit ARM
+    # (smaller, and needs much less disk space to build).
+    [switch] $Arm64Only,
     [string] $Keystore = "$HOME\keys\arupiya.keystore",
     [string] $KeyAlias = "arupiya"
 )
@@ -30,6 +34,7 @@ if ($Beta) {
     $appId = 'com.dakdot.arupiya'; $title = 'Arupiya'
     $apkName = "Arupiya-$Version.apk"; $rids = $null
 }
+if ($Arm64Only) { $rids = '-p:RuntimeIdentifiers=android-arm64' }
 
 function ConvertTo-PlainText([Security.SecureString] $secure) {
     $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
@@ -47,6 +52,14 @@ if ([string]::IsNullOrEmpty($env:ARUPIYA_KEY_PASS)) { $env:ARUPIYA_KEY_PASS = $e
 $out = Join-Path $root 'artifacts'
 $staging = Join-Path $out 'staging'
 if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
+
+# Beta and production share obj\Release, and the MAUI resizetizer keeps the
+# app icon it generated last (so a production build after a beta one would
+# ship the BETA icon). Start every publish from clean Release intermediates.
+foreach ($dir in 'obj\Release', 'bin\Release') {
+    $path = Join-Path $root $dir
+    if (Test-Path $path) { Remove-Item $path -Recurse -Force }
+}
 
 $publishArgs = @(
     'publish', (Join-Path $root 'FinanceTracker.csproj'),
